@@ -5,9 +5,9 @@
 -------------------------------------------------------------------------------
 
 BlackwellUI:RegisterLocale("es", {
-    ["%.0f yd"] = "%.0f m",
+    ["%.0f yd"] = "%.0f yd",
     ["%d hits, %d crits (%d%% crit)"] = "%d golpes, %d críticos (%d%% crít.)",
-    ["%d yards away"] = "A %d metros",
+    ["%d yards away"] = "A %d yardas",
     ["%d/%d Alive"] = "%d/%d con vida",
     ["%s  (Diff %s)"] = "%s  (Dif. %s)",
     ["%s (SESSION)"] = "%s (SESIÓN)",
@@ -16,7 +16,7 @@ BlackwellUI:RegisterLocale("es", {
     ["%s: %s"] = "%s: %s",
     ["(Empty)"] = "(Vacío)",
     ["+%.0f HP"] = "+%.0f de salud",
-    ["0 yd"] = "0 m",
+    ["0 yd"] = "0 yd",
     ["32 px grid with centre lines while frames are unlocked."] = "Cuadrícula de 32 px con líneas centrales mientras los marcos están desbloqueados.",
     ["< Back to Party"] = "< Volver al grupo",
     ["[%d Hits]"] = "[%d golpes]",
@@ -119,7 +119,7 @@ BlackwellUI:RegisterLocale("es", {
     ["dead"] = "muerto",
     ["DEAD"] = "MUERTO",
     ["Direct Casts:"] = "Lanzamientos directos:",
-    ["Distance: %d yards"] = "Distancia: %d metros",
+    ["Distance: %d yards"] = "Distancia: %d yardas",
     ["DMG"] = "DAÑO",
     ["Done editing"] = "Terminar edición",
     ["Dormant Guardian: %s (Approach to awaken)"] = "Guardián dormido: %s (acércate para despertarlo)",

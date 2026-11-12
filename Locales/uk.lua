@@ -5,9 +5,9 @@
 -------------------------------------------------------------------------------
 
 BlackwellUI:RegisterLocale("uk", {
-    ["%.0f yd"] = "%.0f м",
+    ["%.0f yd"] = "%.0f ярд.",
     ["%d hits, %d crits (%d%% crit)"] = "%d ударів, %d крит. (%d%% крит.)",
-    ["%d yards away"] = "За %d м",
+    ["%d yards away"] = "За %d ярд.",
     ["%d/%d Alive"] = "%d/%d живі",
     ["%s  (Diff %s)"] = "%s  (Складн. %s)",
     ["%s (SESSION)"] = "%s (СЕСІЯ)",
@@ -16,7 +16,7 @@ BlackwellUI:RegisterLocale("uk", {
     ["%s: %s"] = "%s: %s",
     ["(Empty)"] = "(Порожньо)",
     ["+%.0f HP"] = "+%.0f ОЗ",
-    ["0 yd"] = "0 м",
+    ["0 yd"] = "0 ярд.",
     ["32 px grid with centre lines while frames are unlocked."] = "Сітка 32 пікс. із центральними лініями, поки рамки розблоковано.",
     ["< Back to Party"] = "< Назад до групи",
     ["[%d Hits]"] = "[%d уд.]",
@@ -119,7 +119,7 @@ BlackwellUI:RegisterLocale("uk", {
     ["dead"] = "мертвий",
     ["DEAD"] = "МЕРТВИЙ",
     ["Direct Casts:"] = "Прямі застосування:",
-    ["Distance: %d yards"] = "Відстань: %d м",
+    ["Distance: %d yards"] = "Відстань: %d ярд.",
     ["DMG"] = "ШКОДА",
     ["Done editing"] = "Готово",
     ["Dormant Guardian: %s (Approach to awaken)"] = "Сплячий вартовий: %s (підійдіть, щоб пробудити)",

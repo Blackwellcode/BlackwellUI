@@ -5,9 +5,9 @@
 -------------------------------------------------------------------------------
 
 BlackwellUI:RegisterLocale("ko", {
-    ["%.0f yd"] = "%.0f미터",
+    ["%.0f yd"] = "%.0f야드",
     ["%d hits, %d crits (%d%% crit)"] = "%d회 적중, %d회 치명타 (치명타 %d%%)",
-    ["%d yards away"] = "%d미터 거리",
+    ["%d yards away"] = "%d야드 거리",
     ["%d/%d Alive"] = "%d/%d 생존",
     ["%s  (Diff %s)"] = "%s  (난이도 %s)",
     ["%s (SESSION)"] = "%s (세션)",
@@ -16,7 +16,7 @@ BlackwellUI:RegisterLocale("ko", {
     ["%s: %s"] = "%s: %s",
     ["(Empty)"] = "(비어 있음)",
     ["+%.0f HP"] = "+%.0f 생명력",
-    ["0 yd"] = "0미터",
+    ["0 yd"] = "0야드",
     ["32 px grid with centre lines while frames are unlocked."] = "프레임 잠금 해제 중 중앙선이 있는 32픽셀 격자를 표시합니다.",
     ["< Back to Party"] = "< 파티로 돌아가기",
     ["[%d Hits]"] = "[%d회 적중]",
@@ -119,7 +119,7 @@ BlackwellUI:RegisterLocale("ko", {
     ["dead"] = "사망",
     ["DEAD"] = "사망",
     ["Direct Casts:"] = "직접 시전:",
-    ["Distance: %d yards"] = "거리: %d미터",
+    ["Distance: %d yards"] = "거리: %d야드",
     ["DMG"] = "피해",
     ["Done editing"] = "편집 완료",
     ["Dormant Guardian: %s (Approach to awaken)"] = "잠든 수호자: %s (다가가면 깨어남)",

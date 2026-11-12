@@ -5,9 +5,9 @@
 -------------------------------------------------------------------------------
 
 BlackwellUI:RegisterLocale("fr", {
-    ["%.0f yd"] = "%.0f m",
+    ["%.0f yd"] = "%.0f yd",
     ["%d hits, %d crits (%d%% crit)"] = "%d coups, %d critiques (%d%% crit.)",
-    ["%d yards away"] = "À %d mètres",
+    ["%d yards away"] = "À %d yards",
     ["%d/%d Alive"] = "%d/%d en vie",
     ["%s  (Diff %s)"] = "%s  (Diff. %s)",
     ["%s (SESSION)"] = "%s (SESSION)",
@@ -16,7 +16,7 @@ BlackwellUI:RegisterLocale("fr", {
     ["%s: %s"] = "%s : %s",
     ["(Empty)"] = "(Vide)",
     ["+%.0f HP"] = "+%.0f PV",
-    ["0 yd"] = "0 m",
+    ["0 yd"] = "0 yd",
     ["32 px grid with centre lines while frames are unlocked."] = "Grille de 32 px avec lignes centrales tant que les cadres sont déverrouillés.",
     ["< Back to Party"] = "< Retour au groupe",
     ["[%d Hits]"] = "[%d coups]",
@@ -119,7 +119,7 @@ BlackwellUI:RegisterLocale("fr", {
     ["dead"] = "mort",
     ["DEAD"] = "MORT",
     ["Direct Casts:"] = "Lancers directs :",
-    ["Distance: %d yards"] = "Distance : %d mètres",
+    ["Distance: %d yards"] = "Distance : %d yards",
     ["DMG"] = "DÉG",
     ["Done editing"] = "Terminer l'édition",
     ["Dormant Guardian: %s (Approach to awaken)"] = "Gardien endormi : %s (approchez pour l'éveiller)",
