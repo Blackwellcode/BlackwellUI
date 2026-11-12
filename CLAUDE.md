@@ -84,10 +84,13 @@ git -C F:\aktiv\blackwellui-live merge --ff-only main
 ```
 Danach im Spiel `/reload`. Kein `robocopy` (`/MIR` über eine Junction spiegelt ins Ziel).
 * Prüfen: `(Get-Item "$env:USERPROFILE\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI").LinkType` liefert `Junction`, `.Target` zeigt auf `F:\aktiv\blackwellui-live`.
-* Junction entfernen, ohne das Ziel anzufassen: `cmd /c rmdir "%USERPROFILE%\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI"` (nie `Remove-Item -Recurse`).
+* Junction entfernen, ohne das Ziel anzufassen: `cmd /c rmdir "%USERPROFILE%\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI"` (nie `Remove-Item -Recurse`, das löscht in PowerShell 5.1 den Inhalt des Ziels).
 * Neu anlegen: `New-Item -ItemType Junction -Path "$env:USERPROFILE\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI" -Target 'F:\aktiv\blackwellui-live'`
 
-### 2. Release & Tagging
+### GitHub: kein automatischer Push
+`git commit`, `git tag`, `git push` und `gh release` laufen **nur auf ausdrückliche Anweisung**, nie automatisch nach Änderungen, Tests oder Sync. Im Repo gibt es keine Hooks und keine Automatik, die pusht; so soll es bleiben.
+
+### 2. Release & Tagging (nur auf Anweisung)
 ```powershell
 git add -A
 git commit -m "feat/fix: Beschreibung"
