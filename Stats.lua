@@ -18,13 +18,22 @@ local PANEL_WIDTH = 170
 local ROW_HEIGHT = 15
 local MAX_STAT_ROWS = 15
 
+-- Signed percent change of a multiplier around 1: 1.1 -> "+10%", 0.9 -> "-10%".
+-- Rounded first, so values next to 1 read "0%" instead of "+0%" / "-0%".
+local function MultiplierPct(v)
+    local d = math.floor((v - 1) * 100 + 0.5)
+    if d > 0 then return string.format("+%d%%", d) end
+    if d < 0 then return string.format("%d%%", d) end
+    return "0%"
+end
+
 local STAT_DEFS = {
-    { key = "dmg",   label = "Damage",      desc = "All spell damage dealt.", fmt = function(v) return string.format("+%.0f%%", (v - 1) * 100) end, check = function(v) return v and v ~= 1 end },
+    { key = "dmg",   label = "Damage",      desc = "All spell damage dealt.", fmt = MultiplierPct, check = function(v) return v and v ~= 1 end },
     { key = "cd",    label = "Cooldowns",   desc = "Cooldown reduction.", fmt = function(v) return string.format("-%.0f%%", v * 100) end,       check = function(v) return v and v > 0 end },
     { key = "crit",  label = "Crit Chance", desc = "Critical strike chance.", fmt = function(v) return string.format("%.0f%%", v * 100) end,        check = function(v) return v and v > 0 end },
     { key = "cm",    label = "Crit Damage", desc = "Critical strike damage multiplier.", fmt = function(v) return string.format("%.0f%%", v * 100) end,        check = function(v) return v and v > 1 end },
-    { key = "area",  label = "Area",        desc = "Spell area and range increase.", fmt = function(v) return string.format("+%.0f%%", (v - 1) * 100) end, check = function(v) return v and v ~= 1 end },
-    { key = "spd",   label = "Speed",       desc = "Movement speed increase.", fmt = function(v) return string.format("+%.0f%%", (v - 1) * 100) end, check = function(v) return v and v ~= 1 end },
+    { key = "area",  label = "Area",        desc = "Spell area and range increase.", fmt = MultiplierPct, check = function(v) return v and v ~= 1 end },
+    { key = "spd",   label = "Speed",       desc = "Movement speed increase.", fmt = MultiplierPct, check = function(v) return v and v ~= 1 end },
     { key = "echo",  label = "Echo",        desc = "Chance for spells to strike twice.", fmt = function(v) return string.format("%.0f%%", v * 100) end,        check = function(v) return v and v > 0 end },
     { key = "arm",   label = "Armor / DR",  desc = "Damage reduction.", fmt = function(v) return string.format("%.0f%%", v * 100) end,        check = function(v) return v and v > 0 end },
     { key = "lch",   label = "Lifesteal",   desc = "Percent of damage converted to healing.", fmt = function(v) return string.format("%.1f%%", v * 100) end,        check = function(v) return v and v > 0 end },

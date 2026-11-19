@@ -771,8 +771,17 @@ local function AddModuleOption(page, mod, entry, moduleOn)
     local depends = moduleOn
     if entry.depends then
         local depKey = entry.depends
+        -- Read the parent through its own entry, so an unset parent falls
+        -- back to its declared default (and a db-backed parent is found).
+        local parent = nil
+        local list = mod.options or {}
+        for i = 1, table.getn(list) do
+            if list[i].key == depKey or list[i].db == depKey then parent = list[i] break end
+        end
         depends = function()
-            return moduleOn() and B:ModOpt(mod.key, depKey, true) and true or false
+            if not moduleOn() then return false end
+            if parent then return OptionGet(mod, parent) and true or false end
+            return B:ModOpt(mod.key, depKey, true) and true or false
         end
     end
     local opts = { indent = entry.depends ~= nil, depends = depends }

@@ -377,6 +377,98 @@ check("reset: module settings ask first", popups[2] == "BLACKWELLUI_RESET_SETTIN
 StaticPopupDialogs.BLACKWELLUI_RESET_SETTINGS.OnAccept()
 check("reset: accept clears module settings", next(B.db.mod) == nil)
 
+-- 9. Audit fixes 2026-11-19
+-- 9a. German combat log: crits are recognised, "Euer" and "Eure" both parse
+local ct = B.modules.combattext
+local ctDriver
+for _, f in ipairs(allFrames) do
+    if f.events.CHAT_MSG_COMBAT_SELF_HITS and f.scripts.OnEvent then ctDriver = f end
+end
+local outHits = {}
+local origAddOutgoing = ct.AddOutgoing
+ct.AddOutgoing = function(_, spell, amount, isCrit)
+    table.insert(outHits, { spell = spell, amount = amount, crit = isCrit })
+end
+local function ctFire(ev, msg)
+    this, event, arg1 = ctDriver, ev, msg
+    ctDriver.scripts.OnEvent()
+    return outHits[#outHits]
+end
+local h = ctFire("CHAT_MSG_COMBAT_SELF_HITS", "Ihr trefft Kobold kritisch für 50.")
+check("combattext: German melee crit", h and h.crit == true and h.amount == 50)
+h = ctFire("CHAT_MSG_COMBAT_SELF_HITS", "Ihr trefft Kobold für 30.")
+check("combattext: German melee hit", h and h.crit == false and h.amount == 30)
+h = ctFire("CHAT_MSG_SPELL_SELF_DAMAGE", "Euer Feuerball trifft Kobold kritisch für 120 Feuerschaden.")
+check("combattext: German spell crit with 'Euer'", h and h.crit == true and h.spell == "Feuerball" and h.amount == 120)
+h = ctFire("CHAT_MSG_SPELL_SELF_DAMAGE", "Eure Feuerwelle trifft Kobold für 80 Feuerschaden.")
+check("combattext: German spell hit with 'Eure'", h and h.crit == false and h.spell == "Feuerwelle" and h.amount == 80)
+ct.AddOutgoing = origAddOutgoing
+
+-- 9b. A module whose Create fails is neither shown nor updated, and the
+-- stock HUD part it replaces stays visible
+local handledBefore = #handled
+local failUpdates = 0
+local failMod = {
+    Create = function(m) m.frame = CreateFrame("Frame") error("boom") end,
+    Update = function() failUpdates = failUpdates + 1 end,
+}
+B:RegisterModule("zzfail", failMod)
+B:BuildModules()
+B:Tick()
+check("core: failed module marked", failMod.failed == true)
+check("core: failed module not updated", failUpdates == 0 and not failMod.frame:IsShown())
+B.modules.zzfail = nil
+table.remove(B.moduleOrder)
+for i = #handled, handledBefore + 1, -1 do
+    if string.find(tostring(handled[i]), "boom", 1, true) then table.remove(handled, i) end
+end
+B.db.replaceHud = true
+B.modules.timer.failed = true
+check("core: stock clock stays when the timer module failed", B:WantStockHud("clock") == true)
+B.modules.timer.failed = nil
+check("core: stock clock hidden when the timer module runs", B:WantStockHud("clock") == false)
+
+-- 9c. Cyrillic game language keeps the Cyrillic font under a Latin override
+local savedLang, savedGame = B.LANG, B.GAME_LANG
+B.LANG, B.GAME_LANG = "en", "ru"
+check("locale: ru game language falls back to Fira Sans",
+    B:FontForLanguage("barlow.ttf", "Barlow") == (B.FONTS["Fira Sans"] or "barlow.ttf") and B.FONTS["Fira Sans"] ~= nil)
+B.LANG, B.GAME_LANG = "en", "en"
+check("locale: Latin languages keep Barlow", B:FontForLanguage("barlow.ttf", "Barlow") == "barlow.ttf")
+B.LANG, B.GAME_LANG = savedLang, savedGame
+
+-- 9d. Equipment: without GetInventoryItemQuality the link colour decides
+local origQuality, origLink, origQColor = GetInventoryItemQuality, GetInventoryItemLink, GetItemQualityColor
+local qualities = {}
+GetInventoryItemQuality = nil
+GetInventoryItemLink = function() return "|cffa335ee|Hitem:2:0:0:0|h[Epic]|h|r" end
+GetItemQualityColor = function(q) table.insert(qualities, q) return 1, 1, 1 end
+event, arg1 = "UNIT_INVENTORY_CHANGED", "player"
+eq.watcher.scripts.OnEvent()
+B:Tick()
+local sawEpic = false
+for _, q in ipairs(qualities) do if q == 4 then sawEpic = true end end
+check("equipment: quality read from the link", sawEpic)
+GetInventoryItemQuality, GetInventoryItemLink, GetItemQualityColor = origQuality, origLink, origQColor
+
+-- 9e. Stats: multipliers below 1 carry a single minus sign
+local stats = B.modules.stats
+AZS_STATS = { dmg = 0.9, area = 1.3 }
+stats:Update({})
+local statTexts = {}
+for i = 1, #stats.frame.rows do statTexts[stats.frame.rows[i].val.text or ""] = true end
+check("stats: loss shown as -10%", statTexts["-10%"] == true and statTexts["+-10%"] == nil)
+check("stats: gain shown as +30%", statTexts["+30%"] == true)
+AZS_STATS = nil
+
+-- 9f. Pins: a missing minimap-zoom CVar does not break the radar
+local savedRun = AZS_RUN
+AZS_RUN = { px = 100, py = 100 }
+local okRadar, errRadar = pcall(B.modules.pins.UpdateRadar, B.modules.pins)
+if not okRadar then print("  radar error: " .. tostring(errRadar)) end
+check("pins: radar runs without the minimap-zoom CVars", okRadar)
+AZS_RUN = savedRun
+
 for _, m in ipairs(handled) do print("  reported: " .. tostring(m)) end
 check("run: no module errors reported", #handled == 0)
 

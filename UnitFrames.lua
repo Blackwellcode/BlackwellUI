@@ -85,16 +85,9 @@ local MAX_TARGET_DEBUFFS = 6
 local DEBUFF_BAR_WIDTH = 208
 local DEBUFF_BAR_HEIGHT = 16
 
-local lastTickDamage = {
-    ["rend"] = 450,
-    ["deep wounds"] = 890,
-    ["corruption"] = 1240,
-    ["shadow word: pain"] = 720,
-    ["immolate"] = 980,
-    ["moonfire"] = 560,
-    ["serpent sting"] = 340,
-    ["thunder clap"] = 620,
-}
+-- Last periodic tick per spell (lower-case name), filled only from parsed
+-- combat log lines; empty until a tick has actually been seen.
+local lastTickDamage = {}
 
 local debuffTimers = {}
 local DEBUFF_DURATIONS = {

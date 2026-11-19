@@ -90,6 +90,20 @@ B.CLASS_COLORS = {
     DRUID   = { r = 1.00, g = 0.49, b = 0.04 },
 }
 
+-- Class icons on the character-creation sheet (shared by Meter and Character).
+B.CLASS_SHEET = "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes"
+B.CLASS_COORDS = {
+    ["WARRIOR"] = { 0, 0.25, 0, 0.25 },
+    ["MAGE"]    = { 0.25, 0.49609375, 0, 0.25 },
+    ["ROGUE"]   = { 0.49609375, 0.7421875, 0, 0.25 },
+    ["DRUID"]   = { 0.7421875, 0.98828125, 0, 0.25 },
+    ["HUNTER"]  = { 0, 0.25, 0.25, 0.5 },
+    ["SHAMAN"]  = { 0.25, 0.49609375, 0.25, 0.5 },
+    ["PRIEST"]  = { 0.49609375, 0.7421875, 0.25, 0.5 },
+    ["WARLOCK"] = { 0.7421875, 0.98828125, 0.25, 0.5 },
+    ["PALADIN"] = { 0, 0.25, 0.5, 0.75 },
+}
+
 -- Comprehensive cross-platform aliases (TitleCase, lowercase, German localizations)
 local CLASS_ALIASES = {
     ["Warrior"] = "WARRIOR", ["warrior"] = "WARRIOR", ["Krieger"] = "WARRIOR", ["krieger"] = "WARRIOR", ["KRIEGER"] = "WARRIOR",
@@ -2408,7 +2422,11 @@ function B:WantStockHud(part)
         return true
     end
     if mod then
-        return not (self.db.replaceHud and self:IsEnabled(mod))
+        -- A replacement module whose Create failed shows nothing, so the
+        -- stock part stays visible instead of leaving a gap in the HUD.
+        local m = self.modules[mod]
+        local failed = m and m.failed
+        return not (self.db.replaceHud and self:IsEnabled(mod) and not failed)
     end
     if part == "banners" then return not self.db.hideBanners end
     if part == "loot" then return not self.db.hideLoot end
@@ -2882,8 +2900,12 @@ function B:BuildModules()
         if self:IsEnabled(mod.key) and not mod.frame then
             local ok, err = pcall(mod.Create, mod)
             if not ok then
+                -- A half-built module (frame set before the error) must not
+                -- be shown or updated by Tick; SyncHud keeps the stock part.
+                mod.failed = true
                 self:ReportError(mod.key, err)
             else
+                mod.failed = nil
                 mod.created = true
                 self:ApplyModuleLook(mod)
                 if type(mod.ApplyOptions) == "function" then
@@ -2934,7 +2956,9 @@ function B:Tick()
     end
     for i = 1, table.getn(self.moduleOrder) do
         local mod = self.modules[self.moduleOrder[i]]
-        if mod.frame then
+        if mod.frame and mod.failed then
+            if mod.frame:IsShown() then mod.frame:Hide() end
+        elseif mod.frame then
             local shouldShow = self:IsModuleActive(mod) and (s.active or mod.alwaysActive)
             if shouldShow then
                 if not mod.frame:IsShown() then mod.frame:Show() end

@@ -342,12 +342,13 @@ local function ParseOutgoingSpellDamage(msg)
     local _, _, spell, target, amount, school = string.find(msg, "^Your (.+) crits (.+) for (%d+)%s*(%a*)")
     if spell and amount then return spell, tonumber(amount), true, school end
 
-    -- German
-    local _, _, spell, target, amount, school = string.find(msg, "^Eure? (.+) trifft (.+) f.-r (%d+)%s*(%a*)")
-    if spell and amount then return spell, tonumber(amount), false, school end
-
-    local _, _, spell, target, amount, school = string.find(msg, "^Eure? (.+) trifft (.+) kritisch f.-r (%d+)%s*(%a*)")
+    -- German ("Euer"/"Eure"); the crit pattern must run first, because the
+    -- plain pattern would also match "... trifft X kritisch für ...".
+    local _, _, spell, target, amount, school = string.find(msg, "^Eue?re? (.+) trifft (.+) kritisch f.-r (%d+)%s*(%a*)")
     if spell and amount then return spell, tonumber(amount), true, school end
+
+    local _, _, spell, target, amount, school = string.find(msg, "^Eue?re? (.+) trifft (.+) f.-r (%d+)%s*(%a*)")
+    if spell and amount then return spell, tonumber(amount), false, school end
 
     -- Spanish
     local _, _, spell, target, amount, school = string.find(msg, "^Tu (.+) inflige a (.+) (%d+)%s*(%a*)")
@@ -362,7 +363,7 @@ local function ParseOutgoingPeriodicDamage(msg)
     if spell and amount then return spell, tonumber(amount), false, school end
 
     -- German
-    local _, _, target, amount, school, spell = string.find(msg, "^(.+) erleidet (%d+)%s*(%a*) .- durch Eure? ([^%.]+)")
+    local _, _, target, amount, school, spell = string.find(msg, "^(.+) erleidet (%d+)%s*(%a*) .- durch Eue?re? ([^%.]+)")
     if spell and amount then return spell, tonumber(amount), false, school end
 
     -- Spanish
@@ -379,12 +380,12 @@ local function ParseOutgoingMeleeHits(msg)
     local _, _, target, amount = string.find(msg, "^You crit (.+) for (%d+)")
     if amount then return "Melee", tonumber(amount), true, "physical" end
 
-    -- German
-    local _, _, target, amount = string.find(msg, "^Ihr trefft (.+) f.-r (%d+)")
-    if amount then return "Melee", tonumber(amount), false, "physical" end
-
+    -- German (crit first, see ParseOutgoingSpellDamage)
     local _, _, target, amount = string.find(msg, "^Ihr trefft (.+) kritisch f.-r (%d+)")
     if amount then return "Melee", tonumber(amount), true, "physical" end
+
+    local _, _, target, amount = string.find(msg, "^Ihr trefft (.+) f.-r (%d+)")
+    if amount then return "Melee", tonumber(amount), false, "physical" end
 
     -- Spanish
     local _, _, target, amount = string.find(msg, "^Golpeas a (.+) por (%d+)")

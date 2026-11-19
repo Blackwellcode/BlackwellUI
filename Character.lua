@@ -923,9 +923,9 @@ local function UpdateCharacterFrame()
     if right then
         if right.nameFs then right.nameFs:SetText(pName) end
         if right.lvlFs then right.lvlFs:SetText("") end
-        if right.pIcon and pClassToken and CLASS_COORDS and CLASS_COORDS[pClassToken] then
-            local c = CLASS_COORDS[pClassToken]
-            right.pIcon:SetTexture(CLASS_SHEET or "Interface\\Glues\\CharacterCreate\\UI-CharacterCreate-Classes")
+        if right.pIcon and pClassToken and B.CLASS_COORDS[pClassToken] then
+            local c = B.CLASS_COORDS[pClassToken]
+            right.pIcon:SetTexture(B.CLASS_SHEET)
             right.pIcon:SetTexCoord(c[1], c[2], c[3], c[4])
         end
 
@@ -1013,12 +1013,11 @@ local function UpdateCharacterFrame()
         end
 
         -- Attack Speed / Haste
+        -- s.spd is the run's movement speed bonus (shown in the "speed" row),
+        -- so this row only shows the weapon swing time.
         local spd = (type(UnitAttackSpeed) == "function" and UnitAttackSpeed("player")) or 0
         if r.spd then
-            if s.spd and s.spd > 1 then
-                r.spd.val:SetText(string.format("+%.0f%%", (s.spd - 1) * 100))
-                r.spd.val:SetTextColor(1.0, 0.84, 0.20)
-            elseif spd > 0 then
+            if spd > 0 then
                 r.spd.val:SetText(string.format("%.2fs", spd))
                 r.spd.val:SetTextColor(1, 1, 1)
             else

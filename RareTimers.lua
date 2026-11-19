@@ -166,10 +166,15 @@ function mod:Update(state)
     local showDistance = B:ModOpt("rares", "showDistance", false)
     local maxRows = B:ModOpt("rares", "maxRows", MAX_RARE_ROWS)
 
-    local now = GetTime()
-    local updated = state.lairsUpdated or AZS_LAIRS_UPDATED or now
-    local delta = now - updated
-    if delta < 0 then delta = 0 end
+    -- Respawn timers only run while the game is playing; in "paused" or
+    -- "choosing" the engine freezes them, so the local countdown must too.
+    local delta = 0
+    if isDemo or state.phase == "playing" then
+        local now = GetTime()
+        local updated = state.lairsUpdated or AZS_LAIRS_UPDATED or now
+        delta = now - updated
+        if delta < 0 then delta = 0 end
+    end
 
     -- Player position for distance calculation
     local hx, hy = nil, nil

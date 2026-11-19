@@ -404,10 +404,13 @@ local function ScanItems(maxSlots, showBags, preview)
             local tex = GetInventoryItemTexture("player", slotId)
             if tex and tex ~= "" then
                 local link = (type(GetInventoryItemLink) == "function" and GetInventoryItemLink("player", slotId)) or nil
-                local quality = (type(GetInventoryItemQuality) == "function" and GetInventoryItemQuality("player", slotId)) or 1
+                -- Missing API or no value: read the colour from the link before
+                -- falling back to common (1).
+                local quality = (type(GetInventoryItemQuality) == "function" and GetInventoryItemQuality("player", slotId)) or nil
                 if (not quality or quality < 0) and link then
-                    quality = QualityFromLink(link) or quality
+                    quality = QualityFromLink(link)
                 end
+                if not quality or quality < 0 then quality = 1 end
                 local e = NextEntry()
                 e.kind = "inv"
                 e.slotId = slotId

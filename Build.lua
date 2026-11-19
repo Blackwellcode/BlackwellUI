@@ -384,7 +384,7 @@ local SPELL_ID_TO_NAME = {
     ["10927"] = "Renew",
     ["10928"] = "Renew",
     ["10929"] = "Renew",
-    ["25299"] = "Renew",
+    ["25315"] = "Renew",
     ["15407"] = "Mind Flay",
     ["17311"] = "Mind Flay",
     ["17312"] = "Mind Flay",
@@ -1649,8 +1649,12 @@ local function ResolveBuffInfo(rawSpell, timeLeft)
         end
     end
 
-    -- 6. Dynamic in-game player aura scan
+    -- 6. Dynamic in-game player aura scan. A name match wins; a match by
+    -- remaining time alone is only trusted for numeric keys (no name to
+    -- compare) and only when exactly one aura fits, otherwise the bar would
+    -- take the name and icon of an unrelated buff with a similar duration.
     if type(GetPlayerBuff) == "function" then
+        local timeHits, timeName, timeTex = 0, nil, nil
         for bi = 0, 31 do
             local bIdx = GetPlayerBuff(bi, "HELPFUL")
             if bIdx and bIdx >= 0 then
@@ -1664,17 +1668,20 @@ local function ResolveBuffInfo(rawSpell, timeLeft)
                 scanTooltip:SetPlayerBuff(bIdx)
                 local scannedName = BUI_BuffScanTooltipTextLeft1 and BUI_BuffScanTooltipTextLeft1:GetText()
                 if scannedName and scannedName ~= "" then
-                    local match = false
-                    if timeLeft and dur > 0 and math.abs(dur - timeLeft) <= 3.0 then
-                        match = true
-                    end
                     local normScanned = NormalizeName(scannedName)
-                    if match or normScanned == norm or scannedName == key then
+                    if normScanned == norm or scannedName == key then
                         local col = GetSpellColor(scannedName)
                         return scannedName, tex, col
                     end
+                    if timeLeft and dur > 0 and math.abs(dur - timeLeft) <= 3.0 then
+                        timeHits = timeHits + 1
+                        timeName, timeTex = scannedName, tex
+                    end
                 end
             end
+        end
+        if timeHits == 1 and tonumber(key) then
+            return timeName, timeTex, GetSpellColor(timeName)
         end
     end
 
@@ -1749,6 +1756,36 @@ local FEAR_NAMES = {
     ["howl_of_terror"] = 3.5,
     ["fear"] = 3.5,
 }
+local DOT_WINDOW = 2.5
+
+-- Drops timestamps older than maxAge in place and returns the new length.
+-- Index assignment plus clearing the tail, never table.insert: Lua 5.0 would
+-- pin the length with setn and later index writes would not be counted.
+local function PruneStamps(list, now, maxAge)
+    local n = table.getn(list)
+    local w = 0
+    for i = 1, n do
+        local t = list[i]
+        if (now - t) <= maxAge then
+            w = w + 1
+            list[w] = t
+        end
+    end
+    for i = w + 1, n do list[i] = nil end
+    return w
+end
+
+-- Records a hit and keeps the list bounded, also for spells that never get a
+-- tile (GetActiveDotCount only prunes lists it is asked about).
+local function PushStamp(store, norm, now, maxAge)
+    local list = store[norm]
+    if not list then
+        list = {}
+        store[norm] = list
+    end
+    local n = PruneStamps(list, now, maxAge)
+    list[n + 1] = now
+end
 
 local dotWatcher = CreateFrame("Frame")
 dotWatcher:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE")
@@ -1782,8 +1819,7 @@ dotWatcher:SetScript("OnEvent", function()
                 cast.last = now
                 cast.count = cast.count + 1
             elseif FEAR_NAMES[norm] then
-                if not fearHits[norm] then fearHits[norm] = {} end
-                table.insert(fearHits[norm], now)
+                PushStamp(fearHits, norm, now, FEAR_NAMES[norm])
             end
         end
         return
@@ -1794,9 +1830,7 @@ dotWatcher:SetScript("OnEvent", function()
         _, _, spell = string.find(msg, " suffers %d+ .- damage from your (.-)%.")
     end
     if spell then
-        local norm = NormalizeName(spell)
-        if not dotTicks[norm] then dotTicks[norm] = {} end
-        table.insert(dotTicks[norm], GetTime())
+        PushStamp(dotTicks, NormalizeName(spell), GetTime(), DOT_WINDOW)
     end
 end)
 
@@ -1815,40 +1849,23 @@ local function GetActiveDotCount(normSpell)
     if FEAR_NAMES[normSpell] then
         local fList = fearHits[normSpell]
         if fList then
-            local dur = FEAR_NAMES[normSpell]
-            local valid = 0
-            local cleaned = {}
-            local n = table.getn(fList)
-            for i = 1, n do
-                local t = fList[i]
-                if (now - t) <= dur then
-                    table.insert(cleaned, t)
-                    valid = valid + 1
-                end
-            end
-            fearHits[normSpell] = cleaned
-            return valid
+            return PruneStamps(fList, now, FEAR_NAMES[normSpell])
         end
         return 0
     end
 
     local tList = dotTicks[normSpell]
     if tList then
-        local cleaned = {}
-        local n = table.getn(tList)
+        local n = PruneStamps(tList, now, DOT_WINDOW)
         local countInWindow = 0
         local lastTick = 0
         for i = 1, n do
             local t = tList[i]
-            if (now - t) <= 2.5 then
-                table.insert(cleaned, t)
-                if t > lastTick then lastTick = t end
-                if (now - t) <= 2.0 then
-                    countInWindow = countInWindow + 1
-                end
+            if t > lastTick then lastTick = t end
+            if (now - t) <= 2.0 then
+                countInWindow = countInWindow + 1
             end
         end
-        dotTicks[normSpell] = cleaned
 
         if countInWindow > 0 and (now - lastTick <= 2.5) then
             local haste = tonumber(AZS_STATS and AZS_STATS.doth) or 0
@@ -3037,6 +3054,8 @@ end
 function mod:OnRunStart()
     for k in pairs(buffMax) do buffMax[k] = nil end
     for k in pairs(dotTicks) do dotTicks[k] = nil end
+    for k in pairs(fearHits) do fearHits[k] = nil end
+    for k in pairs(shoutCasts) do shoutCasts[k] = nil end
 end
 
 B:RegisterModule("build", mod)

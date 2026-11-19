@@ -66,7 +66,6 @@ local spans = {}
 local pins = {}
 local flaggedPin = nil
 local breathTime = 0
-local elapsedTimer = 0
 
 local function Playing()
     if B.unlocked or (B.db and B.db.demo) then
@@ -171,11 +170,19 @@ local function WorldWay(px, py, x, y)
     return py - y, px - x
 end
 
+-- benilla raises an error for an unknown CVar; Indoors runs every radar
+-- update, so a missing CVar must read as nil instead of erroring each tick.
+local function ReadCVarNumber(name)
+    local ok, v = pcall(GetCVar, name)
+    if not ok then return nil end
+    return tonumber(v)
+end
+
 local function Indoors()
     if not GetCVar then return false end
     local zoom = Minimap:GetZoom() or 0
-    local outside = tonumber(GetCVar("minimapZoom"))
-    local inside = tonumber(GetCVar("minimapInsideZoom"))
+    local outside = ReadCVarNumber("minimapZoom")
+    local inside = ReadCVarNumber("minimapInsideZoom")
     if outside and inside and outside ~= inside then
         return zoom == inside
     end
@@ -440,13 +447,10 @@ function mod:Create()
     watcher:SetAllPoints(Minimap)
     watcher:EnableMouse(false)
     self.watcher = watcher
+    -- The radar itself is updated by the core tick (mod:Update, protected by
+    -- pcall); this OnUpdate only drives the per-frame pulse animations.
     watcher:SetScript("OnUpdate", function()
         local dt = arg1 or 0.05
-        elapsedTimer = elapsedTimer + dt
-        if elapsedTimer >= 0.10 then
-            elapsedTimer = 0
-            mod:UpdateRadar()
-        end
 
         -- Flagged pin pulse animation
         breathTime = breathTime + dt

@@ -206,9 +206,12 @@ function B:GameFormat(id, lang, values)
 end
 
 -- Font for the active language: fonts without Cyrillic glyphs give way to
--- Fira Sans for Russian and Ukrainian.
+-- Fira Sans for Russian and Ukrainian. Engine texts (names, tooltips) come in
+-- the game language, so a Cyrillic game language needs the fallback even when
+-- the addon language is overridden to a Latin one.
 function B:FontForLanguage(path, fontName)
-    if self.LANGUAGE_NEEDS_CYRILLIC[self.LANG] and self.FONTS_WITHOUT_CYRILLIC[fontName] then
+    local needs = self.LANGUAGE_NEEDS_CYRILLIC[self.LANG] or self.LANGUAGE_NEEDS_CYRILLIC[self.GAME_LANG]
+    if needs and self.FONTS_WITHOUT_CYRILLIC[fontName] then
         return self.FONTS["Fira Sans"] or path
     end
     return path
