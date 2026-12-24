@@ -40,6 +40,8 @@ BlackwellUI replaces it with one clean HUD that puts the run in front of you:
 
 ## What's new in 2.8.2
 
+- **Rebuilt from the ground up:** radar pins, nameplates, the build row, the chat filter and the icon lookup are newly written.
+- **New artwork:** radar pins, bar textures and gradients are redrawn; unused images are gone, so the download is smaller.
 - **German critical hits in combat text (untested in-game):** parses German critical hits for spells (`Euer`/`Eure`) and melee (`Ihr trefft ... kritisch`).
 - **Rare timer pause handling (untested in-game):** respawn countdowns freeze while the game is paused or choosing cards.
 - **Safer module failure handling:** if a module fails to build, it stays hidden and the stock HUD part it replaces remains visible.
