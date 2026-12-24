@@ -1,7 +1,7 @@
 -------------------------------------------------------------------------------
 --  BlackwellUI for Azeroth Survivors  -  Build.lua
 --  Copyright (c) 2026 Blackwell Code. All rights reserved. See LICENSE.
---  Cyberpunk Cooldown Manager / Active Build Spells & Aura Buff Tracker.
+--  Cooldown Manager / Active Build Spells & Aura Buff Tracker.
 --  - Centered layout between Hero and Target frames
 --  - 36x36 crisp square tiles with 1px black border
 --  - Trimmed icons (0.08, 0.92, 0.08, 0.92) eliminating Blizzard borders
@@ -68,44 +68,35 @@ local function NormalizeName(str)
 end
 
 -------------------------------------------------------------------------------
---  Magic Schools & Spell Colors (Cyberpunk / Authentic Azeroth Survivors)
+--  Damage Schools
 -------------------------------------------------------------------------------
+-- Light, saturated tones: each one stays readable as text on a dark tooltip.
 local SCHOOL_COLORS = {
-    Holy     = { 1.00, 0.78, 0.15 },
-    Fire     = { 1.00, 0.50, 0.10 },
-    Frost    = { 0.30, 0.72, 1.00 },
-    Nature   = { 0.30, 0.88, 0.25 },
-    Shadow   = { 0.66, 0.38, 1.00 },
-    Arcane   = { 1.00, 0.40, 0.85 },
-    Physical = { 0.95, 0.27, 0.24 },
+    Physical = { 0.86, 0.80, 0.70 },
+    Holy     = { 1.00, 0.91, 0.45 },
+    Fire     = { 1.00, 0.47, 0.22 },
+    Frost    = { 0.42, 0.80, 1.00 },
+    Nature   = { 0.45, 0.88, 0.36 },
+    Shadow   = { 0.72, 0.50, 0.98 },
+    Arcane   = { 0.98, 0.52, 0.86 },
 }
 
-local SCHOOL_OF = {
-    ["Consecration"] = "Holy", ["Exorcism"] = "Holy", ["Hammer of Wrath"] = "Holy", ["Holy Shock"] = "Holy",
-    ["Holy Wrath"] = "Holy", ["Judgement"] = "Holy", ["Hammer of Justice"] = "Holy", ["Holy Light"] = "Holy",
-    ["Divine Shield"] = "Holy", ["Holy Shield"] = "Holy", ["Redemption"] = "Holy", ["Smite"] = "Holy",
-    ["Holy Nova"] = "Holy", ["Power Word: Shield"] = "Holy", ["Renew"] = "Holy", ["Holy Fire"] = "Holy",
-    ["Shadow Word: Pain"] = "Shadow", ["Mind Blast"] = "Shadow", ["Mind Flay"] = "Shadow", ["Psychic Scream"] = "Shadow",
-    ["Shadow Bolt"] = "Shadow", ["Corruption"] = "Shadow", ["Curse of Agony"] = "Shadow", ["Death Coil"] = "Shadow",
-    ["Drain Life"] = "Shadow", ["Fear"] = "Shadow", ["Shadowmeld"] = "Shadow", ["Shadowburn"] = "Shadow",
-    ["Flame Shock"] = "Fire", ["Magma Totem"] = "Fire", ["Searing Totem"] = "Fire", ["Fire Nova Totem"] = "Fire",
-    ["Fireball"] = "Fire", ["Flamestrike"] = "Fire", ["Fire Blast"] = "Fire", ["Blast Wave"] = "Fire",
-    ["Pyroblast"] = "Fire", ["Immolate"] = "Fire", ["Rain of Fire"] = "Fire", ["Hellfire"] = "Fire",
-    ["Soul Fire"] = "Fire", ["Explosive Trap"] = "Fire", ["Immolation Trap"] = "Fire", ["Conflagrate"] = "Fire",
-    ["Frost Shock"] = "Frost", ["Frostbolt"] = "Frost", ["Frost Nova"] = "Frost", ["Blizzard"] = "Frost",
-    ["Cone of Cold"] = "Frost", ["Ice Barrier"] = "Frost", ["Frost Trap"] = "Frost", ["Freezing Trap"] = "Frost",
-    ["Arcane Missiles"] = "Arcane", ["Arcane Explosion"] = "Arcane", ["Polymorph"] = "Arcane", ["Arcane Shot"] = "Arcane",
-    ["Moonfire"] = "Arcane", ["Starfire"] = "Arcane", ["Hunter's Mark"] = "Arcane", ["Volley"] = "Arcane",
-    ["Lightning Bolt"] = "Nature", ["Chain Lightning"] = "Nature", ["Earth Shock"] = "Nature", ["Lightning Shield"] = "Nature",
-    ["Healing Wave"] = "Nature", ["Wrath"] = "Nature", ["Hurricane"] = "Nature", ["Entangling Roots"] = "Nature",
-    ["Rejuvenation"] = "Nature", ["Regrowth"] = "Nature", ["Thorns"] = "Nature", ["Faerie Fire"] = "Nature",
-    ["Serpent Sting"] = "Nature", ["Thunder Clap"] = "Nature",
-    ["Cleave"] = "Physical", ["Whirlwind"] = "Physical", ["Mortal Strike"] = "Physical", ["Execute"] = "Physical",
-    ["Rend"] = "Physical", ["Charge"] = "Physical", ["Intercept"] = "Physical", ["Heroic Leap"] = "Physical",
-    ["Bladestorm"] = "Physical", ["Overpower"] = "Physical", ["Slam"] = "Physical", ["Sinister Strike"] = "Physical",
-    ["Eviscerate"] = "Physical", ["Backstab"] = "Physical", ["Ambush"] = "Physical", ["Aimed Shot"] = "Physical",
-    ["Multi-Shot"] = "Physical", ["Auto Shot"] = "Physical", ["Auto Attack"] = "Physical", ["Shoot"] = "Physical",
-}
+-- School listed for an ability name in any game language, or nil.
+local function ListedSchool(name)
+    local schools = B.SPELL_SCHOOLS
+    if type(schools) ~= "table" or not name or name == "" then return nil end
+    local school = schools[name]
+    if not school then
+        local english = B:EnglishAbilityName(name)
+        school = english and schools[english]
+    end
+    return school and SCHOOL_COLORS[school] and school or nil
+end
+
+-- The generated list leaves out physical abilities.
+local function AbilitySchool(name)
+    return ListedSchool(name) or "Physical"
+end
 
 -------------------------------------------------------------------------------
 --  Azeroth Survivors & Vanilla Spell ID to Canonical Name Master Lookup
@@ -659,218 +650,37 @@ local SPELL_ID_TO_NAME = {
     ["2481"]  = "Find Treasure",
 }
 
-local KEY_NAMES = {
-    ["sw_pain"] = "Shadow Word: Pain",
-    ["pw_shield"] = "Power Word: Shield",
-    ["demo_shout"] = "Demoralizing Shout",
-    ["hunters_mark"] = "Hunter's Mark",
-}
-
-local function ResolveSpellKeyToName(key, spell)
-    if spell and spell ~= "" and not tonumber(spell) then
-        return spell
-    end
-    local kStr = tostring(key or "")
-    if SPELL_ID_TO_NAME[kStr] then
-        return SPELL_ID_TO_NAME[kStr]
-    end
-    if KEY_NAMES[kStr] then
-        return KEY_NAMES[kStr]
-    end
-    if string.find(kStr, "_") then
-        local name = string.gsub(kStr, "_", " ")
-        local first = true
-        return (string.gsub(name, "(%a)([%w']*)", function(initial, rest)
-            local word = initial .. rest
-            if not first and (word == "of" or word == "the" or word == "and") then
-                return string.lower(word)
-            end
-            first = false
-            return string.upper(initial) .. rest
-        end))
-    end
-    if spell and spell ~= "" then
-        return spell
-    end
-    return kStr
+-- English name of a game ability key ("sw_pain" -> "Shadow Word: Pain").
+-- Read on every call: the generated table may load after this file.
+local function EnglishNameOfKey(key)
+    local row = key and B.ABILITY_NAMES and B.ABILITY_NAMES[key]
+    return row and row[1] or nil
 end
 
+local SMALL_WORDS = { of = true, the = true, ["and"] = true }
 
--------------------------------------------------------------------------------
---  Azeroth Survivors Master Ability Icons Dictionary
--------------------------------------------------------------------------------
-local ABILITY_ICONS = {
-    -- Warrior
-    ["cleave"] = "Interface\\Icons\\Ability_Warrior_Cleave",
-    ["whirlwind"] = "Interface\\Icons\\Ability_Whirlwind",
-    ["thunder_clap"] = "Interface\\Icons\\Spell_Nature_ThunderClap",
-    ["mortal_strike"] = "Interface\\Icons\\Ability_Warrior_SavageBlow",
-    ["execute"] = "Interface\\Icons\\INV_Sword_48",
-    ["demo_shout"] = "Interface\\Icons\\Ability_Warrior_WarCry",
-    ["demoralizing_shout"] = "Interface\\Icons\\Ability_Warrior_WarCry",
-    ["battle_shout"] = "Interface\\Icons\\Ability_Warrior_BattleShout",
-    ["bloodthirst"] = "Interface\\Icons\\Spell_Nature_BloodLust",
-    ["rend"] = "Interface\\Icons\\Ability_Gouge",
-    ["shield_slam"] = "Interface\\Icons\\INV_Shield_05",
-    ["bloodrage"] = "Interface\\Icons\\Ability_Racial_BloodRage",
-    ["charge"] = "Interface\\Icons\\Ability_Warrior_Charge",
-    ["heroic_leap"] = "Interface\\Icons\\Ability_Warrior_Charge",
-    ["bladestorm"] = "Interface\\Icons\\Ability_Whirlwind",
-    ["deep_wounds"] = "Interface\\Icons\\Ability_BackStab",
-    ["rampage"] = "Interface\\Icons\\Ability_Warrior_Rampage",
-    ["flurry"] = "Interface\\Icons\\Ability_GhoulFrenzy",
-    ["sweeping_strikes"] = "Interface\\Icons\\Ability_Rogue_SliceDice",
-    ["enrage"] = "Interface\\Icons\\Spell_Shadow_UnholyFrenzy",
-    ["death_wish"] = "Interface\\Icons\\Spell_Shadow_DeathPact",
-    ["last_stand"] = "Interface\\Icons\\Spell_Holy_AshesToAshes",
-    ["shield_wall"] = "Interface\\Icons\\Ability_Warrior_ShieldWall",
-    ["retaliation"] = "Interface\\Icons\\Ability_Warrior_Challange",
-    ["recklessness"] = "Interface\\Icons\\Ability_CriticalStrike",
-    ["overpower"] = "Interface\\Icons\\Ability_MeleeDamage",
-    ["slam"] = "Interface\\Icons\\Ability_Warrior_DecisiveStrike",
-    ["hamstring"] = "Interface\\Icons\\Ability_ShockWave",
-    ["mocking_blow"] = "Interface\\Icons\\Ability_Warrior_PunishingBlow",
-    ["taunt"] = "Interface\\Icons\\Spell_Nature_Reincarnation",
-    ["disarm"] = "Interface\\Icons\\Ability_Warrior_Disarm",
-    ["pummel"] = "Interface\\Icons\\INV_Gauntlets_04",
-    ["shield_bash"] = "Interface\\Icons\\Ability_Warrior_ShieldBash",
-    ["intercept"] = "Interface\\Icons\\Ability_Rogue_Sprint",
-    ["berserker_rage"] = "Interface\\Icons\\Spell_Nature_AncestralGuardian",
-    ["blood_frenzy"] = "Interface\\Icons\\Ability_Warrior_BloodFrenzy",
-    ["second_wind"] = "Interface\\Icons\\Ability_Hunter_Harass",
-    ["victory_rush"] = "Interface\\Icons\\Ability_Warrior_Devastate",
-    ["devastate"] = "Interface\\Icons\\INV_Sword_11",
-    ["shockwave"] = "Interface\\Icons\\Ability_Warrior_Shockwave",
-    ["heroic_strike"] = "Interface\\Icons\\Ability_Rogue_Ambush",
-    ["sunder_armor"] = "Interface\\Icons\\Ability_Warrior_Sunder",
-    ["concussion_blow"] = "Interface\\Icons\\Ability_ThunderBolt",
+local function TitleFromKey(key)
+    local position = 0
+    return (string.gsub(string.gsub(key, "_+", " "), "%w+", function(word)
+        position = position + 1
+        if position > 1 and SMALL_WORDS[word] then return word end
+        return string.upper(string.sub(word, 1, 1)) .. string.sub(word, 2)
+    end))
+end
 
-    -- Paladin
-    ["consecration"] = "Interface\\Icons\\Spell_Holy_InnerFire",
-    ["exorcism"] = "Interface\\Icons\\Spell_Holy_Excorcism_02",
-    ["hammer_of_wrath"] = "Interface\\Icons\\Ability_ThunderClap",
-    ["holy_shock"] = "Interface\\Icons\\Spell_Holy_SearingLight",
-    ["holy_wrath"] = "Interface\\Icons\\Spell_Holy_Excorcism",
-    ["judgement"] = "Interface\\Icons\\Spell_Holy_RighteousFury",
-    ["hammer_of_justice"] = "Interface\\Icons\\Spell_Holy_SealOfMight",
-    ["holy_light"] = "Interface\\Icons\\Spell_Holy_HolyBolt",
-    ["divine_shield"] = "Interface\\Icons\\Spell_Holy_DivineIntervention",
-    ["holy_shield"] = "Interface\\Icons\\Spell_Holy_BlessingOfProtection",
-    ["redemption"] = "Interface\\Icons\\Spell_Holy_Resurrection",
-    ["blessing_of_freedom"] = "Interface\\Icons\\Spell_Holy_SealOfValor",
+-- English display name for an AZS_SPELLS entry. `spell` is usually the name
+-- already, but the game also sends bare spell ids there.
+local function ResolveSpellKeyToName(key, spell)
+    local id = spell ~= nil and tostring(spell) or ""
+    local short = key ~= nil and tostring(key) or ""
+    if id ~= "" and not tonumber(id) then return id end
 
-    -- Hunter
-    ["auto_shot"] = "Interface\\Icons\\INV_Weapon_Bow_07",
-    ["arcane_shot"] = "Interface\\Icons\\Ability_ImpalingBolt",
-    ["multi_shot"] = "Interface\\Icons\\Ability_UpgradeMoonGlaive",
-    ["serpent_sting"] = "Interface\\Icons\\Ability_Hunter_Quickshot",
-    ["volley"] = "Interface\\Icons\\Ability_Marksmanship",
-    ["explosive_trap"] = "Interface\\Icons\\Spell_Fire_SelfDestruct",
-    ["concussive_shot"] = "Interface\\Icons\\Spell_Frost_Stun",
-    ["aimed_shot"] = "Interface\\Icons\\INV_Spear_07",
-    ["immolation_trap"] = "Interface\\Icons\\Spell_Fire_FlameShock",
-    ["frost_trap"] = "Interface\\Icons\\Spell_Frost_FreezingBreath",
-    ["hunters_mark"] = "Interface\\Icons\\Ability_Hunter_SniperShot",
-    ["aspect_of_the_cheetah"] = "Interface\\Icons\\Ability_Mount_JungleTiger",
-
-    -- Rogue
-    ["sinister_strike"] = "Interface\\Icons\\Spell_Shadow_RitualOfSacrifice",
-    ["eviscerate"] = "Interface\\Icons\\Ability_Rogue_Eviscerate",
-    ["blade_flurry"] = "Interface\\Icons\\Ability_Warrior_PunishingBlow",
-    ["rupture"] = "Interface\\Icons\\Ability_Rogue_Rupture",
-    ["kidney_shot"] = "Interface\\Icons\\Ability_Rogue_KidneyShot",
-    ["gouge"] = "Interface\\Icons\\Ability_Gouge",
-    ["ghostly_strike"] = "Interface\\Icons\\Spell_Shadow_Curse",
-    ["adrenaline_rush"] = "Interface\\Icons\\Spell_Shadow_ShadowWordDominate",
-    ["backstab"] = "Interface\\Icons\\Ability_BackStab",
-    ["slice_and_dice"] = "Interface\\Icons\\Ability_Rogue_SliceDice",
-    ["seal_fate"] = "Interface\\Icons\\Spell_Shadow_ChillTouch",
-    ["sprint"] = "Interface\\Icons\\Ability_Rogue_Sprint",
-
-    -- Priest
-    ["smite"] = "Interface\\Icons\\Spell_Holy_HolySmite",
-    ["sw_pain"] = "Interface\\Icons\\Spell_Shadow_ShadowWordPain",
-    ["shadow_word_pain"] = "Interface\\Icons\\Spell_Shadow_ShadowWordPain",
-    ["mind_blast"] = "Interface\\Icons\\Spell_Shadow_UnholyFrenzy",
-    ["holy_nova"] = "Interface\\Icons\\Spell_Holy_HolyNova",
-    ["pw_shield"] = "Interface\\Icons\\Spell_Holy_PowerWordShield",
-    ["power_word_shield"] = "Interface\\Icons\\Spell_Holy_PowerWordShield",
-    ["renew"] = "Interface\\Icons\\Spell_Holy_Renew",
-    ["holy_fire"] = "Interface\\Icons\\Spell_Holy_SearingLight",
-    ["mind_flay"] = "Interface\\Icons\\Spell_Shadow_SiphonMana",
-    ["psychic_scream"] = "Interface\\Icons\\Spell_Shadow_PsychicScream",
-    ["devouring_plague"] = "Interface\\Icons\\Spell_Shadow_BlackPlague",
-    ["lightwell"] = "Interface\\Icons\\Spell_Holy_SummonLightwell",
-    ["penance"] = "Interface\\Icons\\Spell_Holy_HolySmite",
-    ["fade"] = "Interface\\Icons\\Spell_Magic_LesserInvisibilty",
-
-    -- Shaman
-    ["lightning_bolt"] = "Interface\\Icons\\Spell_Nature_Lightning",
-    ["chain_lightning"] = "Interface\\Icons\\Spell_Nature_ChainLightning",
-    ["earth_shock"] = "Interface\\Icons\\Spell_Nature_EarthShock",
-    ["flame_shock"] = "Interface\\Icons\\Spell_Fire_FlameShock",
-    ["frost_shock"] = "Interface\\Icons\\Spell_Frost_FrostShock",
-    ["lightning_shield"] = "Interface\\Icons\\Spell_Nature_LightningShield",
-    ["magma_totem"] = "Interface\\Icons\\Spell_Fire_SelfDestruct",
-    ["searing_totem"] = "Interface\\Icons\\Spell_Fire_SearingTotem",
-    ["fire_nova"] = "Interface\\Icons\\Spell_Fire_SealOfFire",
-    ["healing_wave"] = "Interface\\Icons\\Spell_Nature_MagicImmunity",
-    ["call_of_flame"] = "Interface\\Icons\\Spell_Fire_Immolation",
-    ["ghost_wolf"] = "Interface\\Icons\\Spell_Nature_SpiritWolf",
-
-    -- Mage
-    ["fireball"] = "Interface\\Icons\\Spell_Fire_FlameBolt",
-    ["frostbolt"] = "Interface\\Icons\\Spell_Frost_FrostBolt02",
-    ["arcane_missiles"] = "Interface\\Icons\\Spell_Nature_StarFall",
-    ["frost_nova"] = "Interface\\Icons\\Spell_Frost_FrostNova",
-    ["arcane_explosion"] = "Interface\\Icons\\Spell_Nature_WispSplode",
-    ["blizzard"] = "Interface\\Icons\\Spell_Frost_IceStorm",
-    ["flamestrike"] = "Interface\\Icons\\Spell_Fire_SelfDestruct",
-    ["fire_blast"] = "Interface\\Icons\\Spell_Fire_Fireball",
-    ["cone_of_cold"] = "Interface\\Icons\\Spell_Frost_Glacier",
-    ["blast_wave"] = "Interface\\Icons\\Spell_Holy_Excorcism_02",
-    ["pyroblast"] = "Interface\\Icons\\Spell_Fire_Fireball02",
-    ["ice_barrier"] = "Interface\\Icons\\Spell_Ice_Lament",
-    ["polymorph"] = "Interface\\Icons\\Spell_Nature_Polymorph",
-    ["arcane_power"] = "Interface\\Icons\\Spell_Nature_Lightning",
-    ["blink"] = "Interface\\Icons\\Spell_Arcane_Blink",
-
-    -- Warlock
-    ["shadow_bolt"] = "Interface\\Icons\\Spell_Shadow_ShadowBolt",
-    ["corruption"] = "Interface\\Icons\\Spell_Shadow_AbominationExplosion",
-    ["immolate"] = "Interface\\Icons\\Spell_Fire_Immolation",
-    ["curse_of_agony"] = "Interface\\Icons\\Spell_Shadow_CurseOfSargeras",
-    ["rain_of_fire"] = "Interface\\Icons\\Spell_Shadow_RainOfFire",
-    ["hellfire"] = "Interface\\Icons\\Spell_Fire_Incinerate",
-    ["death_coil"] = "Interface\\Icons\\Spell_Shadow_DeathCoil",
-    ["searing_pain"] = "Interface\\Icons\\Spell_Fire_SoulBurn",
-    ["drain_life"] = "Interface\\Icons\\Spell_Shadow_LifeDrain02",
-    ["fear"] = "Interface\\Icons\\Spell_Shadow_Possession",
-    ["soul_fire"] = "Interface\\Icons\\Spell_Fire_Fireball02",
-
-    -- Druid
-    ["wrath"] = "Interface\\Icons\\Spell_Nature_AbolishMagic",
-    ["moonfire"] = "Interface\\Icons\\Spell_Nature_StarFall",
-    ["starfire"] = "Interface\\Icons\\Spell_Arcane_StarFire",
-    ["hurricane"] = "Interface\\Icons\\Spell_Nature_Lightning",
-    ["insect_swarm"] = "Interface\\Icons\\Spell_Nature_InsectSwarm",
-    ["entangling_roots"] = "Interface\\Icons\\Spell_Nature_StrangleVines",
-    ["rejuvenation"] = "Interface\\Icons\\Spell_Nature_Rejuvenation",
-    ["regrowth"] = "Interface\\Icons\\Spell_Nature_ResistNature",
-    ["thorns"] = "Interface\\Icons\\Spell_Nature_Thorns",
-    ["swipe"] = "Interface\\Icons\\INV_Misc_MonsterClaw_03",
-    ["faerie_fire"] = "Interface\\Icons\\Spell_Nature_FaerieFire",
-
-    -- Racials
-    ["blood_fury"] = "Interface\\Icons\\Racial_Orc_BerserkerStrength",
-    ["berserking"] = "Interface\\Icons\\Racial_Troll_Berserk",
-    ["war_stomp"] = "Interface\\Icons\\Ability_WarStomp",
-    ["will_of_the_forsaken"] = "Interface\\Icons\\Spell_Shadow_RaiseDead",
-    ["stoneform"] = "Interface\\Icons\\Spell_Shadow_UnholyStrength",
-    ["escape_artist"] = "Interface\\Icons\\Ability_Rogue_Trip",
-    ["shadowmeld"] = "Interface\\Icons\\Ability_Ambush",
-    ["perception"] = "Interface\\Icons\\Spell_Nature_Sleep",
-}
+    local known = SPELL_ID_TO_NAME[id] or SPELL_ID_TO_NAME[short] or EnglishNameOfKey(short)
+    if known then return known end
+    if string.find(short, "^%l[%l%d_]*$") then return TitleFromKey(short) end
+    if id ~= "" then return id end
+    return short
+end
 
 local ABILITY_DESCRIPTIONS = {
     ["cleave"] = { name = "Cleave", cost = "20 Rage", range = "Melee Range", cast = "Instant", desc = "A sweeping attack that strikes the target and an additional nearby ally, dealing weapon damage plus bonus damage." },
@@ -949,108 +759,31 @@ local ABILITY_DESCRIPTIONS = {
     ["swipe"] = { name = "Swipe", cost = "20 Rage", range = "Melee Range", cast = "Instant", desc = "Swipes nearby enemies, dealing physical damage to up to 3 targets." },
 }
 
+-------------------------------------------------------------------------------
+--  Ability Icons
+-------------------------------------------------------------------------------
+local UNKNOWN_ICON = "Interface\\Icons\\INV_Misc_QuestionMark"
+
+-- The core lookup answers with the question mark instead of nil.
+local function KnownIcon(texture)
+    if texture and texture ~= "" and texture ~= UNKNOWN_ICON then return texture end
+    return nil
+end
+
+-- What this file knows on its own: the player's spellbook, then the buff list.
+local function LocalIcon(name)
+    local norm = NormalizeName(name)
+    local buff = SPELL_BUFF_DB[name] or SPELL_BUFF_DB[norm]
+    return KnownIcon(spellIcons[name] or spellIcons[norm]) or KnownIcon(buff and buff.icon)
+end
+
 local function GetAbilityIcon(nameOrId)
-    if not nameOrId or nameOrId == "" then
-        return "Interface\\Icons\\INV_Misc_QuestionMark"
-    end
-
-    if B and type(B.GetAbilityIcon) == "function" then
-        local icon = B:GetAbilityIcon(nameOrId)
-        if icon and icon ~= "Interface\\Icons\\INV_Misc_QuestionMark" then
-            return icon
-        end
-    end
-
-    local norm = NormalizeName(nameOrId)
-
-    -- Resolve spell ID or key alias to canonical name if needed
-    local idResolved = SPELL_ID_TO_NAME[nameOrId] or SPELL_ID_TO_NAME[norm] or KEY_NAMES[nameOrId]
-    if idResolved then
-        local idNorm = NormalizeName(idResolved)
-        if ABILITY_ICONS[idNorm] then return ABILITY_ICONS[idNorm] end
-        if ABILITY_ICONS[idResolved] then return ABILITY_ICONS[idResolved] end
-        if B and type(B.GetAbilityIcon) == "function" then
-            local icon = B:GetAbilityIcon(idResolved)
-            if icon and icon ~= "Interface\\Icons\\INV_Misc_QuestionMark" then
-                return icon
-            end
-        end
-    end
-
-    -- Dynamic weapon icon for Melee / Weapon swings
-    if norm == "melee" or norm == "attack" or norm == "auto_attack" or norm == "autoattack" or norm == "swing" or norm == "physical" or norm == "hero_melee" or norm == "cuerpo_a_cuerpo" or norm == "nahkampf" then
-        if type(GetInventoryItemTexture) == "function" then
-            local wTex = GetInventoryItemTexture("player", 16)
-            if wTex and wTex ~= "" then
-                return wTex
-            end
-        end
-        return "Interface\\Icons\\INV_Sword_04"
-    end
-
-    -- Dynamic weapon icon for Ranged / Auto Shot
-    if norm == "shoot" or norm == "auto_shot" or norm == "autoshot" or norm == "ranged" or norm == "bow" or norm == "disparo_automatico" or norm == "automatischer_schuss" then
-        if type(GetInventoryItemTexture) == "function" then
-            local rTex = GetInventoryItemTexture("player", 18)
-            if rTex and rTex ~= "" then
-                return rTex
-            end
-        end
-        return "Interface\\Icons\\INV_Weapon_Bow_07"
-    end
-
-    -- Dynamic weapon icon for Wand
-    if norm == "wand" or norm == "shoot_wand" then
-        if type(GetInventoryItemTexture) == "function" then
-            local wandTex = GetInventoryItemTexture("player", 18)
-            if wandTex and wandTex ~= "" then
-                return wandTex
-            end
-        end
-        return "Interface\\Icons\\INV_Wand_01"
-    end
-
-    -- 1. Direct dictionary match
-    if ABILITY_ICONS[nameOrId] then
-        return ABILITY_ICONS[nameOrId]
-    end
-    if ABILITY_ICONS[norm] then
-        return ABILITY_ICONS[norm]
-    end
-
-    -- 2. Scanned spellbook icons
-    if spellIcons and spellIcons[nameOrId] then
-        return spellIcons[nameOrId]
-    end
-    if spellIcons and spellIcons[norm] then
-        return spellIcons[norm]
-    end
-
-    -- 3. Stripped trailing punctuation/rank
-    local stripped = string.gsub(norm, "_+$", "")
-    if ABILITY_ICONS[stripped] then
-        return ABILITY_ICONS[stripped]
-    end
-
-    -- 4. Prefix search in dictionary (safe string.sub without pattern metacharacter hazards)
-    if string.len(stripped) >= 4 then
-        local lenS = string.len(stripped)
-        for k, v in pairs(ABILITY_ICONS) do
-            if string.len(k) >= lenS and string.sub(k, 1, lenS) == stripped then
-                return v
-            end
-        end
-    end
-
-    -- 5. Spell Buff DB match
-    if SPELL_BUFF_DB and SPELL_BUFF_DB[nameOrId] then
-        return SPELL_BUFF_DB[nameOrId].icon
-    end
-    if SPELL_BUFF_DB and SPELL_BUFF_DB[norm] then
-        return SPELL_BUFF_DB[norm].icon
-    end
-
-    return "Interface\\Icons\\INV_Misc_QuestionMark"
+    if nameOrId == nil or nameOrId == "" then return UNKNOWN_ICON end
+    local name = tostring(nameOrId)
+    local icon = KnownIcon(B:GetAbilityIcon(nameOrId))
+    if icon then return icon end
+    local resolved = ResolveSpellKeyToName(name, nil)
+    return KnownIcon(B:GetAbilityIcon(resolved)) or LocalIcon(name) or LocalIcon(resolved) or UNKNOWN_ICON
 end
 
 -------------------------------------------------------------------------------
@@ -1589,8 +1322,8 @@ local function ResolveBuffInfo(rawSpell, timeLeft)
         return entry.name, entry.icon, entry.color
     end
 
-    -- 3. Spell ID to canonical name lookup (SPELL_ID_TO_NAME / KEY_NAMES)
-    local idResolved = SPELL_ID_TO_NAME[key] or SPELL_ID_TO_NAME[norm] or KEY_NAMES[key] or KEY_NAMES[norm]
+    -- 3. Spell ID to canonical name lookup (SPELL_ID_TO_NAME / ability keys)
+    local idResolved = SPELL_ID_TO_NAME[key] or SPELL_ID_TO_NAME[norm] or EnglishNameOfKey(key) or EnglishNameOfKey(norm)
     if idResolved then
         local idNorm = NormalizeName(idResolved)
         if SPELL_BUFF_DB[idResolved] then
@@ -1744,146 +1477,161 @@ spellbookWatcher:SetScript("OnEvent", function()
 end)
 
 -------------------------------------------------------------------------------
---  Realtime DoT, Debuff & Totem Tracking Engine
+--  Effect Counter (how many enemies carry a spell's effect)
 -------------------------------------------------------------------------------
-local dotTicks = {}    -- [normSpell] = { timestamp1, timestamp2, ... }
-local shoutCasts = {}  -- [normSpell] = { at = time, last = time, count = N }
-local fearHits = {}    -- [normSpell] = { timestamp1, timestamp2, ... }
+-- The combat log has no unit ids, so the number is estimated from how many log
+-- lines arrive. Lines are summed in short time bins instead of being stored one
+-- by one: memory and cost stay the same at ten or a thousand hits a second.
+local BIN_SECONDS = 0.05
+local DOT_BINS = 40           -- 2 s
+local TICKS_PER_ENEMY = 2     -- in those 2 s: the game ticks once a second
+local FEAR_BINS = 70          -- 3.5 s
+local MAX_COUNTERS = 32       -- spells followed at once, the stalest gives way
+local MAX_LOG_NAMES = 100
 
-local FEAR_NAMES = {
-    ["psychic_scream"] = 3.5,
-    ["intimidating_shout"] = 3.5,
-    ["howl_of_terror"] = 3.5,
-    ["fear"] = 3.5,
-}
-local DOT_WINDOW = 2.5
+local FEAR_SPELLS = { psychic_scream = true, intimidating_shout = true, howl_of_terror = true, fear = true }
+local SHOUT_SPELLS = { demoralizing_shout = true, demo_shout = true }
+local SHOUT_CAST_GAP = 0.6
+local SHOUT_SHOWN = 6
 
--- Drops timestamps older than maxAge in place and returns the new length.
--- Index assignment plus clearing the tail, never table.insert: Lua 5.0 would
--- pin the length with setn and later index writes would not be counted.
-local function PruneStamps(list, now, maxAge)
-    local n = table.getn(list)
-    local w = 0
-    for i = 1, n do
-        local t = list[i]
-        if (now - t) <= maxAge then
-            w = w + 1
-            list[w] = t
-        end
-    end
-    for i = w + 1, n do list[i] = nil end
-    return w
+local counters = {}           -- array of counters, reused when it is full
+local counterCount = 0
+local counterByName = {}
+local logNames = {}           -- spell name in the log -> normalized name
+local logNameCount = 0
+local shoutHits, shoutLast = 0, nil
+
+local function EmptyCounter(c)
+    c.sum = 0
+    for i = 1, FEAR_BINS do c[i] = 0 end
 end
 
--- Records a hit and keeps the list bounded, also for spells that never get a
--- tile (GetActiveDotCount only prunes lists it is asked about).
-local function PushStamp(store, norm, now, maxAge)
-    local list = store[norm]
-    if not list then
-        list = {}
-        store[norm] = list
+local function NewCounter(norm)
+    local c
+    if counterCount < MAX_COUNTERS then
+        counterCount = counterCount + 1
+        c = {}
+        counters[counterCount] = c
+    else
+        c = counters[1]
+        for i = 2, counterCount do
+            if counters[i].newest < c.newest then c = counters[i] end
+        end
+        counterByName[c.name] = nil
     end
-    local n = PruneStamps(list, now, maxAge)
-    list[n + 1] = now
+    c.name = norm
+    c.bins = FEAR_SPELLS[norm] and FEAR_BINS or DOT_BINS
+    c.newest = math.floor(GetTime() / BIN_SECONDS)
+    EmptyCounter(c)
+    counterByName[norm] = c
+    return c
 end
 
-local dotWatcher = CreateFrame("Frame")
-dotWatcher:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE")
-dotWatcher:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_HOSTILEPLAYER_DAMAGE")
-dotWatcher:RegisterEvent("CHAT_MSG_SPELL_SELF_DAMAGE")
-dotWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
-dotWatcher:SetScript("OnEvent", function()
-    local msg = arg1 or ""
-    local ev = event
-    if ev == "PLAYER_REGEN_ENABLED" then
-        dotTicks = {}
-        shoutCasts = {}
-        fearHits = {}
-        return
-    end
-
-    if ev == "CHAT_MSG_SPELL_SELF_DAMAGE" then
-        local _, _, spell, target = string.find(msg, "^Your (.-) hits (.-) for %d+")
-        if not spell then
-            _, _, spell, target = string.find(msg, "^Your (.-) crits (.-) for %d+")
+-- Moves the window up to now; bins that fall out leave the sum.
+local function AdvanceCounter(c)
+    local bin = math.floor(GetTime() / BIN_SECONDS)
+    local steps = bin - c.newest
+    if steps <= 0 then return end
+    if steps >= c.bins then
+        EmptyCounter(c)
+    else
+        for i = c.newest + 1, bin do
+            local slot = math.mod(i, c.bins) + 1
+            c.sum = c.sum - c[slot]
+            c[slot] = 0
         end
-        if spell then
-            local norm = NormalizeName(spell)
-            local now = GetTime()
-            if norm == "demoralizing_shout" or norm == "demo_shout" then
-                local cast = shoutCasts[norm]
-                if not cast or (now - cast.last > 0.6) then
-                    cast = { at = now, last = now, count = 0 }
-                    shoutCasts[norm] = cast
-                end
-                cast.last = now
-                cast.count = cast.count + 1
-            elseif FEAR_NAMES[norm] then
-                PushStamp(fearHits, norm, now, FEAR_NAMES[norm])
-            end
-        end
-        return
     end
+    c.newest = bin
+end
 
-    local _, _, spell = string.find(msg, " suffers %d+ .- from your (.-)%.")
-    if not spell then
-        _, _, spell = string.find(msg, " suffers %d+ .- damage from your (.-)%.")
+local function CountHit(norm)
+    local c = counterByName[norm] or NewCounter(norm)
+    AdvanceCounter(c)
+    local slot = math.mod(c.newest, c.bins) + 1
+    c[slot] = c[slot] + 1
+    c.sum = c.sum + 1
+end
+
+local function CountShoutHit()
+    local now = GetTime()
+    if not shoutLast or now - shoutLast > SHOUT_CAST_GAP then shoutHits = 0 end
+    shoutHits = shoutHits + 1
+    shoutLast = now
+end
+
+-- Normalizing takes several gsubs, so each name in the log pays for it once.
+local function NormalizeLogName(name)
+    local norm = logNames[name]
+    if not norm then
+        if logNameCount >= MAX_LOG_NAMES then
+            logNames = {}
+            logNameCount = 0
+        end
+        norm = NormalizeName(name)
+        logNames[name] = norm
+        logNameCount = logNameCount + 1
     end
-    if spell then
-        PushStamp(dotTicks, NormalizeName(spell), GetTime(), DOT_WINDOW)
-    end
-end)
+    return norm
+end
+
+local function ResetEffectCounter()
+    for i = 1, counterCount do counters[i] = nil end
+    counterCount = 0
+    for name in pairs(counterByName) do counterByName[name] = nil end
+    shoutHits, shoutLast = 0, nil
+end
 
 local function GetActiveDotCount(normSpell)
     if not normSpell or normSpell == "" then return 0 end
-    local now = GetTime()
-
-    if normSpell == "demoralizing_shout" or normSpell == "demo_shout" then
-        local cast = shoutCasts["demoralizing_shout"] or shoutCasts["demo_shout"]
-        if cast and (now - cast.at <= 6.0) then
-            return cast.count
-        end
+    if SHOUT_SPELLS[normSpell] then
+        if shoutLast and GetTime() - shoutLast <= SHOUT_SHOWN then return shoutHits end
         return 0
     end
+    local c = counterByName[normSpell]
+    if not c then return 0 end
+    AdvanceCounter(c)
+    if c.sum == 0 or FEAR_SPELLS[normSpell] then return c.sum end
 
-    if FEAR_NAMES[normSpell] then
-        local fList = fearHits[normSpell]
-        if fList then
-            return PruneStamps(fList, now, FEAR_NAMES[normSpell])
-        end
-        return 0
-    end
-
-    local tList = dotTicks[normSpell]
-    if tList then
-        local n = PruneStamps(tList, now, DOT_WINDOW)
-        local countInWindow = 0
-        local lastTick = 0
-        for i = 1, n do
-            local t = tList[i]
-            if t > lastTick then lastTick = t end
-            if (now - t) <= 2.0 then
-                countInWindow = countInWindow + 1
-            end
-        end
-
-        if countInWindow > 0 and (now - lastTick <= 2.5) then
-            local haste = tonumber(AZS_STATS and AZS_STATS.doth) or 0
-            if haste < 0 then haste = 0 end
-            local interval = 1.0 / (1.0 + haste)
-            local expectedTicksPerMob = 2.0 / interval
-            if expectedTicksPerMob <= 0 then expectedTicksPerMob = 2.0 end
-            local mobs = math.floor((countInWindow / expectedTicksPerMob) + 0.5)
-            if mobs < 1 then mobs = 1 end
-            return mobs
-        end
-    end
-
-    return 0
+    local haste = type(AZS_STATS) == "table" and tonumber(AZS_STATS.doth) or 0
+    if haste < 0 then haste = 0 end
+    local enemies = math.floor(c.sum / (TICKS_PER_ENEMY * (1 + haste)) + 0.5)
+    if enemies < 1 then enemies = 1 end
+    return enemies
 end
 
+local effectWatcher = CreateFrame("Frame")
+effectWatcher:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_CREATURE_DAMAGE")
+effectWatcher:RegisterEvent("CHAT_MSG_SPELL_PERIODIC_HOSTILEPLAYER_DAMAGE")
+effectWatcher:RegisterEvent("CHAT_MSG_SPELL_SELF_DAMAGE")
+effectWatcher:RegisterEvent("PLAYER_REGEN_ENABLED")
+effectWatcher:SetScript("OnEvent", function()
+    if event == "PLAYER_REGEN_ENABLED" then
+        ResetEffectCounter()
+        return
+    end
+    if type(arg1) ~= "string" then return end
+    if event == "CHAT_MSG_SPELL_SELF_DAMAGE" then
+        -- Direct hits only matter for spells that leave no ticks behind.
+        local _, _, name = string.find(arg1, "^Your (.-) [hc]r?its ")
+        if not name then return end
+        local norm = NormalizeLogName(name)
+        if SHOUT_SPELLS[norm] then
+            CountShoutHit()
+        elseif FEAR_SPELLS[norm] then
+            CountHit(norm)
+        end
+    else
+        local _, _, name = string.find(arg1, " from your ([^%.]+)")
+        if not name then return end
+        local norm = NormalizeLogName(name)
+        if norm ~= "" and not FEAR_SPELLS[norm] and not SHOUT_SPELLS[norm] then
+            CountHit(norm)
+        end
+    end
+end)
+
 -------------------------------------------------------------------------------
---  Action Bar Slot Scanner & Dynamic Ability Tooltip Engine (Cyberpunk Style)
+--  Action Bar Slot Scanner & Ability Tooltips
 -------------------------------------------------------------------------------
 local actionScan = CreateFrame("GameTooltip", "BUI_BuildScanTooltip", UIParent, "GameTooltipTemplate")
 actionScan:SetOwner(WorldFrame, "ANCHOR_NONE")
@@ -1935,170 +1683,103 @@ local function FindSpellActionSlot(index, spKey, spName, totalSpells)
 end
 
 -------------------------------------------------------------------------------
---  Tooltip Line Counting & Cyberpunk Separators (WoW 1.12.1 Safe)
+--  Tooltip Basics
 -------------------------------------------------------------------------------
+local activeBuildTile = nil     -- tile under the mouse
+local writtenSignature = nil    -- fingerprint of what we wrote last
+local tooltipRulesUsed = 0
+
+-- Text of one tooltip line, "" when the line is not in use: the engine keeps
+-- old texts in hidden font strings.
+local function TooltipText(tipName, side, index)
+    local fs = getglobal(tipName .. "Text" .. side .. index)
+    if not fs then return "", false end
+    if type(fs.IsShown) == "function" and not fs:IsShown() then return "", true end
+    return fs:GetText() or "", true
+end
+
+local function CountTextLines(tip)
+    local tipName = type(tip.GetName) == "function" and tip:GetName()
+    if not tipName then return 0 end
+    local count, index = 0, 1
+    while true do
+        local text, exists = TooltipText(tipName, "Left", index)
+        if not exists then return count end
+        if text ~= "" then count = count + 1 end
+        index = index + 1
+    end
+end
+
 local function GetTooltipNumLines(tip)
     if not tip then return 0 end
     if type(tip.NumLines) == "function" then
-        local ok, n = pcall(tip.NumLines, tip)
-        if ok and type(n) == "number" and n > 0 then return n end
+        local lines = tip:NumLines()
+        if lines and lines > 0 then return lines end
     end
-    local name = tip:GetName()
-    if not name then return 0 end
-    local count = 0
-    for i = 1, 30 do
-        local fs = getglobal(name .. "TextLeft" .. i)
-        if fs and fs:IsShown() and fs:GetText() and fs:GetText() ~= "" then
-            count = i
-        else
-            break
-        end
-    end
-    return count
+    return CountTextLines(tip)
 end
 
-if GameTooltip and not GameTooltip.NumLines then
-    GameTooltip.NumLines = function(self)
-        return GetTooltipNumLines(self)
-    end
+if GameTooltip and type(GameTooltip.NumLines) ~= "function" then
+    GameTooltip.NumLines = CountTextLines
 end
 
-local activeBuildTile = nil
-local writtenSignature = nil
-
--- Tooltip line FontStrings are looked up once per line index (no name
--- concatenation per call) and the parts buffer is reused; table.concat gets
--- explicit bounds, so stale parts beyond num never count.
-local tipLeft, tipRight = {}, {}
-local sigParts = {}
-
-local function TipLine(l)
-    local left = tipLeft[l]
-    if not left then
-        left = getglobal("GameTooltipTextLeft" .. l)
-        tipLeft[l] = left
-        tipRight[l] = getglobal("GameTooltipTextRight" .. l)
-    end
-    return left, tipRight[l]
-end
-
+local signatureParts = {}
 local function Signature()
-    local num = GetTooltipNumLines(GameTooltip)
-    if num < 1 then return "" end
-    for l = 1, num do
-        local left, right = TipLine(l)
-        local lText = (left and left:GetText()) or ""
-        local rText = (right and right:IsShown() and right:GetText()) or ""
-        sigParts[l] = lText .. "~" .. rText
+    local lines = GetTooltipNumLines(GameTooltip)
+    local tipName = GameTooltip:GetName()
+    if lines == 0 or not tipName then return "" end
+    local hasText = false
+    for i = 1, lines do
+        local left = TooltipText(tipName, "Left", i)
+        local right = TooltipText(tipName, "Right", i)
+        if left ~= "" or right ~= "" then hasText = true end
+        signatureParts[2 * i - 1] = left
+        signatureParts[2 * i] = right
     end
-    return table.concat(sigParts, "^", 1, num)
+    if not hasText then return "" end
+    return table.concat(signatureParts, "\n", 1, 2 * lines)
 end
-
--- Thin 1px rule separators across GameTooltip
-local tooltipRules = {}
-local tooltipRulesUsed = 0
 
 local function HideRules()
-    for i = 1, table.getn(tooltipRules) do
-        tooltipRules[i]:Hide()
+    local pool = GameTooltip.buiRules
+    for i = 1, tooltipRulesUsed do
+        pool[i]:Hide()
     end
     tooltipRulesUsed = 0
 end
 
-local function AddRule(lineIndex, color)
-    if not lineIndex or lineIndex <= 0 then return end
-    tooltipRulesUsed = tooltipRulesUsed + 1
-    local rule = tooltipRules[tooltipRulesUsed]
-    if not rule then
-        rule = GameTooltip:CreateTexture(nil, "ARTWORK")
-        rule:SetTexture("Interface\\ChatFrame\\ChatFrameBackground")
-        rule:SetHeight(1)
-        tooltipRules[tooltipRulesUsed] = rule
-    end
-    local text = getglobal("GameTooltipTextLeft" .. lineIndex)
-    if text then
-        rule:ClearAllPoints()
-        rule:SetPoint("LEFT", text, "LEFT", 0, 0)
-        rule:SetPoint("RIGHT", GameTooltip, "RIGHT", -10, 0)
-        rule:SetVertexColor(color[1], color[2], color[3], 0.55)
-        rule:Show()
-    end
+local function Trim(text)
+    local _, _, inner = string.find(text, "^%s*(.-)%s*$")
+    return inner
 end
 
-local function Plain(text)
-    if not text then return "" end
-    local s = string.gsub(text, "|c%x%x%x%x%x%x%x%x", "")
-    s = string.gsub(s, "|r", "")
-    return s
-end
-
-local function Hex(c)
-    return string.format("|cff%02x%02x%02x", math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255))
-end
-
-local function Capital(text)
-    if not text or text == "" then return "" end
-    return string.upper(string.sub(text, 1, 1)) .. string.sub(text, 2)
-end
-
+-- "a, b (c, d), 1,200 e" -> { "a", "b (c, d)", "1,200 e" }
 local function SplitCommaList(text)
-    local items = {}
-    if not text or text == "" then return items end
-    local pos = 1
-    local len = string.len(text)
-    while pos <= len do
-        local s, e = string.find(text, ",", pos, true)
-        local piece = string.sub(text, pos, (s or (len + 1)) - 1)
-        piece = string.gsub(piece, "^%s+", "")
-        piece = string.gsub(piece, "%s+$", "")
-        if piece ~= "" then
-            table.insert(items, piece)
+    local parts, count = {}, 0
+    if not text then return parts end
+    local length = string.len(text)
+    local depth, from = 0, 1
+    for i = 1, length + 1 do
+        local char = string.sub(text, i, i)
+        local ends = i > length
+        if char == "(" then
+            depth = depth + 1
+        elseif char == ")" and depth > 0 then
+            depth = depth - 1
+        elseif char == "," and depth == 0 then
+            local inNumber = i > 1 and string.find(string.sub(text, i - 1, i + 1), "^%d,%d$")
+            ends = not inNumber
         end
-        if not s then break end
-        pos = e + 1
-    end
-    return items
-end
-
-local function SplitLines(text)
-    local lines = {}
-    if not text or text == "" then return lines end
-    local pos = 1
-    local len = string.len(text)
-    while pos <= len do
-        local s, e = string.find(text, "\n", pos, true)
-        local piece = string.sub(text, pos, (s or (len + 1)) - 1)
-        table.insert(lines, piece)
-        if not s then break end
-        pos = e + 1
-    end
-    return lines
-end
-
-local function HighlightText(text, school, schoolColor)
-    text = string.gsub(text, "(%d[%d%.]*)(%%?)( ?)(%a*)", function(num, pct, sp, word)
-        if pct ~= "" then
-            return "|cffffc214" .. num .. "%|r" .. sp .. word
-        elseif school and word == school then
-            return Hex(schoolColor) .. num .. sp .. word .. "|r"
-        elseif word == "sec" then
-            return "|cff8cccff" .. num .. sp .. word .. "|r"
-        elseif word == "yd" then
-            return "|cff99f2bf" .. num .. sp .. word .. "|r"
-        end
-        return "|cffffffff" .. num .. "|r" .. sp .. word
-    end)
-    if school then
-        text = string.gsub(text, school .. "|r damage", school .. " damage|r")
-    end
-    text = string.gsub(text, "|cffffffff([%d%.]+)|r damage", Hex(schoolColor) .. "%1 damage|r")
-    for _, lead in pairs({ "[Hh]eals you for ", "Absorbs the next ", "Absorbs up to ", "Shields you against ", "Restores " }) do
-        local s, e = string.find(text, lead)
-        if s then
-            text = string.gsub(text, lead .. "|cffffffff", lead .. "|cff4dff70")
+        if ends then
+            local part = Trim(string.sub(text, from, i - 1))
+            if part ~= "" then
+                count = count + 1
+                parts[count] = part
+            end
+            from = i + 1
         end
     end
-    return text
+    return parts
 end
 
 -- The game writes its tooltips in the game language (B:TooltipLanguages):
@@ -2186,97 +1867,6 @@ local function ColorDistances(text)
     return text
 end
 
-local function ReadTooltipData(tip)
-    local count = GetTooltipNumLines(tip)
-    if count < 2 then return nil end
-
-    local titleFs = getglobal("GameTooltipTextLeft1")
-    local rankFs = getglobal("GameTooltipTextRight1")
-    local rawTitle = titleFs and titleFs:GetText() or ""
-    local title = Plain(rawTitle)
-    if title == "" then return nil end
-
-    -- Guard against re-reading already-formatted tooltips:
-    if string.find(rawTitle, "|c", 1, true) then
-        return nil
-    end
-    local line2Fs = getglobal("GameTooltipTextLeft2")
-    local line2Text = line2Fs and line2Fs:GetText() or ""
-    if string.find(line2Text, "·", 1, true) or string.find(line2Text, "|c", 1, true) then
-        return nil
-    end
-
-    local rank = (rankFs and rankFs:IsShown()) and Plain(rankFs:GetText()) or nil
-
-    local ability = {
-        title = title,
-        rank = rank,
-        stats = {},
-        description = {},
-        sections = {},
-        other = {},
-        cast = nil,
-        cooldown = nil,
-        crit = nil,
-    }
-
-    local castLine = nil
-    for line = 2, count do
-        local lFs = getglobal("GameTooltipTextLeft" .. line)
-        local rFs = getglobal("GameTooltipTextRight" .. line)
-        local leftText = lFs and Plain(lFs:GetText()) or ""
-        local rightText = (rFs and rFs:IsShown()) and Plain(rFs:GetText()) or ""
-
-        if string.find(rightText, "cooldown", 1, true) or leftText == "Automatic" or leftText == "Passive" or string.find(leftText, "cast", 1, true) or string.find(leftText, "Instant", 1, true) or string.find(leftText, "Channeled", 1, true) or string.find(leftText, "Ranged", 1, true)
-            or IsGameWord("automatic", leftText) or IsGameWord("passive", leftText) or (rightText ~= "" and MatchGame("cooldown", rightText)) then
-            castLine = line
-            ability.cast = (leftText ~= "") and leftText or "Instant"
-            ability.cooldown = (rightText ~= "") and rightText or nil
-            break
-        end
-    end
-
-    local descStart = 2
-    if castLine then
-        for line = 2, castLine - 1 do
-            local lFs = getglobal("GameTooltipTextLeft" .. line)
-            local text = lFs and Plain(lFs:GetText()) or ""
-            if text ~= "" then
-                table.insert(ability.stats, text)
-            end
-        end
-        descStart = castLine + 1
-    end
-
-    for line = descStart, count do
-        local lFs = getglobal("GameTooltipTextLeft" .. line)
-        local fullText = lFs and (lFs:GetText() or "") or ""
-        local split = SplitLines(fullText)
-        for p = 1, table.getn(split) do
-            local text = Plain(split[p])
-            if text ~= "" then
-                local upgrades = StripGamePrefix("upgrades", text)
-                local bonuses = not upgrades and StripGamePrefix("bonuses", text)
-                local talents = not upgrades and not bonuses and StripGamePrefix("talents", text)
-                local critValues = MatchGame("crit", text, nil, true)
-
-                if upgrades then
-                    table.insert(ability.sections, { title = "Upgrades", color = { 1.00, 0.82, 0.30 }, items = SplitGameList(upgrades) })
-                elseif bonuses then
-                    table.insert(ability.sections, { title = "Your bonuses", color = { 0.12, 1.00, 0.20 }, items = SplitGameList(bonuses) })
-                elseif talents then
-                    table.insert(ability.sections, { title = "Talents", color = { 0.44, 0.84, 1.00 }, items = SplitGameList(talents) })
-                elseif critValues and critValues.p and critValues.crit then
-                    ability.crit = string.format(L["%s crit · %s dmg"], critValues.p .. "%", critValues.crit .. "%")
-                else
-                    table.insert(ability.description, text)
-                end
-            end
-        end
-    end
-
-    return ability
-end
 
 -- Ability name in the active game language (AbilityNames.lua) for display;
 -- lookups and matching keep using the English name. The game's tooltip title
@@ -2291,152 +1881,469 @@ local function LocalizedAbilityName(key, fallback)
     return fallback
 end
 
-local function FormatBlackwellAbilityTooltip(tip, cdRest, cdMax, abilityKey)
-    local ability = ReadTooltipData(tip)
-    if not ability then return false end
+-------------------------------------------------------------------------------
+--  Tooltip Text Colouring
+-------------------------------------------------------------------------------
+local DOT = " \194\183 "
+local CODE_VALUE = "|cffffd86b"     -- percentages
+local CODE_TIME = "|cff9fd8ff"
+local CODE_DISTANCE = "|cff99f2bf"
+local CODE_HEAL = "|cff66e08a"
+local CODE_CRIT = "|cffffcc33"
 
-    HideRules()
-    tip:ClearLines()
+local function SchoolCode(school)
+    local c = SCHOOL_COLORS[school]
+    return string.format("|cff%02x%02x%02x", math.floor(c[1] * 255), math.floor(c[2] * 255), math.floor(c[3] * 255))
+end
 
-    local name = ability.title
-    local englishName = B:EnglishAbilityName(name)
-    local school = SCHOOL_OF[name] or (englishName and SCHOOL_OF[englishName]) or "Physical"
-    for index = 1, table.getn(ability.description) do
-        local word = FindDamageSchool(ability.description[index])
-        if word then
-            school = word
-            break
-        end
-    end
-    local tint = SCHOOL_COLORS[school] or SCHOOL_COLORS["Physical"]
-    local what = school .. " damage"
-    if B.LANG ~= "en" then
-        what = B:GameString("school_" .. school, B.LANG) or what
-    end
+-- Units as the game's languages write them after a number, long forms first.
+-- The bare letters are only taken when no other letter follows.
+local TIME_UNITS = { "seconds", "second", "sec", "minutes", "minute", "min", "Sekunden", "Sekunde", "Sek", "sn",
+    "\209\129\208\181\208\186", "s", "\209\129", "\231\167\146", "\236\180\136" }
+local DISTANCE_UNITS = { "yards", "yard", "yds", "yd", "jd", "m", "\208\188", "\231\160\129",
+    "\227\131\164\227\131\188\227\131\137", "\235\175\184\237\132\176" }
 
-    -- Title & Rank
-    local rankStr = ability.rank or ""
-    local shownName = LocalizedAbilityName(abilityKey, name)
-    if rankStr ~= "" then
-        tip:AddDoubleLine(shownName, rankStr, tint[1], tint[2], tint[3], 0.60, 0.60, 0.60)
-    else
-        tip:AddLine(shownName, tint[1], tint[2], tint[3])
-    end
-
-    -- Subtitle: School & Cast mode / Cooldown
-    local castMode = ability.cast or "Instant"
-    local cdText = ability.cooldown or ""
-    if cdText ~= "" then
-        cdText = string.gsub(cdText, "([%d%.]+)", "|cff8cccff%1|r", 1)
-    end
-    tip:AddDoubleLine(Hex(tint) .. what .. "|r · " .. castMode, cdText, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65)
-
-    -- Stats: Range / Radius / Crits
-    local statStr = table.concat(ability.stats, " · ")
-    if statStr ~= "" then
-        statStr = ColorDistances(statStr)
-    end
-    local critStr = ability.crit or ""
-    if critStr ~= "" then
-        critStr = string.gsub(critStr, "(%d+%%)", "|cffffc214%1|r")
-    end
-    if statStr ~= "" or critStr ~= "" then
-        tip:AddDoubleLine(statStr, critStr, 0.65, 0.65, 0.65, 1.00, 0.82, 0.10)
-    end
-
-    -- Rule / Divider before description
-    if table.getn(ability.description) > 0 then
-        tip:AddLine(" ")
-        AddRule(GetTooltipNumLines(tip), tint)
-        for index = 1, table.getn(ability.description) do
-            local highlighted = HighlightText(ability.description[index], school, tint)
-            tip:AddLine(highlighted, 0.78, 0.78, 0.78, 1)
-        end
-    end
-
-    -- Upgrades, Bonuses, Talents sections
-    for s = 1, table.getn(ability.sections) do
-        local sec = ability.sections[s]
-        local col = sec.color
-        tip:AddLine(" ")
-        AddRule(GetTooltipNumLines(tip), col)
-        tip:AddLine(L[sec.title], col[1], col[2], col[3])
-        for it = 1, table.getn(sec.items) do
-            local itemText = sec.items[it]
-            local sVal, eVal, val, lbl = string.find(itemText, "^([%+%-]?[%d%.]+%%?) (.+)$")
-            if val and lbl then
-                tip:AddDoubleLine("  " .. Capital(lbl), val, 0.65, 0.65, 0.65, col[1], col[2], col[3])
-            else
-                tip:AddLine("  " .. itemText, col[1], col[2], col[3], 1)
+-- End position of a unit from `units` at `pos` (one space allowed), or nil.
+local function UnitEnd(text, pos, units)
+    if string.sub(text, pos, pos) == " " then pos = pos + 1 end
+    for i = 1, table.getn(units) do
+        local unit = units[i]
+        local stop = pos + string.len(unit) - 1
+        if string.sub(text, pos, stop) == unit then
+            -- Chinese, Japanese and Korean write on without a space.
+            local lead = string.byte(unit)
+            local following = string.byte(text, stop + 1)
+            if lead >= 227 or not following or (following < 128 and not string.find(string.char(following), "%a")) then
+                return stop
             end
         end
     end
+    return nil
+end
 
-    -- Remaining cooldown
-    if cdRest and cdRest > 0 then
-        tip:AddLine(" ")
-        AddRule(GetTooltipNumLines(tip), { 0.0, 0.90, 1.0 })
-        tip:AddLine(string.format(L["Cooldown remaining: %.1fs"], cdRest), 0.0, 0.90, 1.0)
-    elseif cdMax and cdMax > 0 then
-        tip:AddLine(" ")
-        AddRule(GetTooltipNumLines(tip), { 0.60, 0.60, 0.60 })
-        tip:AddLine(string.format(L["Cooldown: %.1fs"], cdMax), 0.60, 0.60, 0.60)
+-- First "<n> <School> damage" at or after `from`, in any tooltip language:
+-- start, end and school, or nil.
+local function NextDamage(text, from)
+    local rest = string.sub(text, from)
+    local langs = B:TooltipLanguages()
+    local first, last, found = nil, nil, nil
+    for l = 1, table.getn(langs) do
+        for i = 1, table.getn(SCHOOL_NAMES) do
+            local school = SCHOOL_NAMES[i]
+            local word = B:GameString("school_" .. school, langs[l])
+            local values, pos
+            if word then
+                values, pos = B:GameMatch("damage", rest, langs[l], { school = word })
+            end
+            if values and string.find(values.dmg, "%d") and (not first or pos < first) then
+                -- GameMatch gives no end: write the phrase again and measure it.
+                -- A number at the end of a sentence has swallowed the full stop.
+                local amount = string.gsub(values.dmg, "[%.,]+$", "")
+                local phrase = B:GameFormat("damage", langs[l], { dmg = amount, school = word })
+                first, last, found = pos, pos + string.len(phrase) - 1, school
+            end
+        end
+    end
+    if not first then return nil end
+    -- "10 to 14 Fire damage", "10-14 Fire damage": the range belongs to it.
+    local before = string.sub(rest, 1, first - 1)
+    local rangeStart = string.find(before, "%d+ to $") or string.find(before, "%d+ ?%- ?$")
+    return from + (rangeStart or first) - 1, from + last - 1, found
+end
+
+-- Word stems that make the number behind them an amount healed or absorbed.
+local function IsHealContext(before)
+    before = string.gsub(string.lower(before), "^.*[%.!] ", "")     -- same sentence only
+    return string.find(before, "heal", 1, true) or string.find(before, "heil", 1, true)
+        or string.find(before, "absor", 1, true) or string.find(before, "restor", 1, true)
+end
+
+-- Colours the plain numbers of a text without damage phrases. Works from left
+-- to right and never looks at its own output, so codes cannot nest.
+local function ColorNumbers(text)
+    local out = ""
+    local length = string.len(text)
+    local copied, pos = 1, 1
+    while pos <= length do
+        local first, last = string.find(text, "%d[%d%.,]*", pos)
+        if not first then break end
+        while string.find(string.sub(text, last, last), "[%.,]") do last = last - 1 end
+        local code, from, to = nil, first, last
+        local _, percentEnd = string.find(text, "^ ?%%", last + 1)
+        if percentEnd then
+            code, to = CODE_VALUE, percentEnd
+        elseif first > copied and string.sub(text, first - 1, first - 1) == "%" then
+            code, from = CODE_VALUE, first - 1      -- Turkish: "%12"
+        else
+            local timeEnd = UnitEnd(text, last + 1, TIME_UNITS)
+            local distanceEnd = not timeEnd and UnitEnd(text, last + 1, DISTANCE_UNITS)
+            if timeEnd then
+                code, to = CODE_TIME, timeEnd
+            elseif distanceEnd then
+                code, to = CODE_DISTANCE, distanceEnd
+            else
+                local _, healEnd = string.find(text, "^ heal%a*", last + 1)
+                if healEnd then
+                    code, to = CODE_HEAL, healEnd
+                elseif IsHealContext(string.sub(text, copied, first - 1)) then
+                    code = CODE_HEAL
+                end
+            end
+        end
+        if code then
+            out = out .. string.sub(text, copied, from - 1) .. code .. string.sub(text, from, to) .. "|r"
+            copied = to + 1
+        end
+        pos = to + 1
+    end
+    return out .. string.sub(text, copied)
+end
+
+local function ColorDescription(text)
+    local out = ""
+    local pos = 1
+    while pos <= string.len(text) do
+        local first, last, school = NextDamage(text, pos)
+        if not first then break end
+        out = out .. ColorNumbers(string.sub(text, pos, first - 1))
+            .. SchoolCode(school) .. string.sub(text, first, last) .. "|r"
+        pos = last + 1
+    end
+    return out .. ColorNumbers(string.sub(text, pos))
+end
+
+-------------------------------------------------------------------------------
+--  Tooltip Writer
+-------------------------------------------------------------------------------
+-- One page of tooltip content. The reader and the fallback fill it, the writer
+-- shows it; the tables are reused, the counters say how much is valid.
+local page = { stats = {}, desc = {}, sections = {} }
+
+local SECTION_IDS = { "upgrades", "bonuses", "talents" }
+
+local function SectionHeading(id)
+    if id == "upgrades" then return L["Upgrades"] end
+    if id == "bonuses" then return L["Your bonuses"] end
+    return L["Talents"]
+end
+
+local function StartPage(title, rank)
+    page.title, page.rank = title, rank
+    page.school, page.cast, page.cooldown, page.crit = nil, nil, nil, nil
+    page.statCount, page.descCount, page.sectionCount = 0, 0, 0
+end
+
+local function AddStat(text)
+    if not text or text == "" then return end
+    page.statCount = page.statCount + 1
+    page.stats[page.statCount] = text
+end
+
+local function AddDescription(text)
+    page.descCount = page.descCount + 1
+    page.desc[page.descCount] = text
+end
+
+local function AddSection(id, text)
+    local n = page.sectionCount + 1
+    page.sectionCount = n
+    if not page.sections[n] then page.sections[n] = {} end
+    page.sections[n].id = id
+    page.sections[n].text = text
+end
+
+-- What stands between number and school in the game's damage phrase and makes
+-- no sense without the number ("84 de dano" -> "dano").
+local COUNTING_WORDS = { es = "de ", pt = "de ", fr = "points de ", ru = "\208\181\208\180. ",
+    zh = "\231\130\185", ja = "\227\129\174" }
+
+local function SchoolDamageLabel(school)
+    local lang = B.LANG or "en"
+    local name = school
+    if lang ~= "en" then
+        name = B:GameString("school_" .. school, lang) or school
+    end
+    local label = B:GameFormat("damage", lang, { dmg = "", school = name })
+    if not label then return name .. " damage" end
+    label = Trim(label)
+    local lead = COUNTING_WORDS[lang]
+    if lead and string.sub(label, 1, string.len(lead)) == lead then
+        label = string.sub(label, string.len(lead) + 1)
+    end
+    return label
+end
+
+-- Thin line across the tooltip, drawn over a blank text line.
+local function AddRule(tip, color)
+    tip:AddLine(" ")
+    local anchor = getglobal((tip:GetName() or "") .. "TextLeft" .. GetTooltipNumLines(tip))
+    if not anchor then return end
+    local pool = tip.buiRules
+    if not pool then
+        pool = {}
+        tip.buiRules = pool
+    end
+    tooltipRulesUsed = tooltipRulesUsed + 1
+    local rule = pool[tooltipRulesUsed]
+    if not rule then
+        rule = tip:CreateTexture(nil, "ARTWORK")
+        rule:SetTexture("Interface\\ChatFrame\\ChatFrameBackground")
+        rule:SetHeight(1)
+        pool[tooltipRulesUsed] = rule
+    end
+    rule:SetVertexColor(color[1], color[2], color[3])
+    rule:SetAlpha(0.5)
+    rule:ClearAllPoints()
+    rule:SetPoint("LEFT", anchor, "LEFT", 0, 0)
+    rule:Show()
+end
+
+-- The text width is only known once the tooltip has laid itself out.
+local TOOLTIP_PADDING = 10
+local function StretchRules(tip)
+    local width = (tip:GetWidth() or 0) - 2 * TOOLTIP_PADDING
+    if width < 1 then width = 1 end
+    for i = 1, tooltipRulesUsed do
+        tip.buiRules[i]:SetWidth(width)
+    end
+end
+
+-- "+12% damage" -> "+12%", "damage"; nil when the entry starts with no value.
+local function SplitEntry(entry)
+    local _, _, value, label = string.find(entry, "^([%+%-]?%d[%d%.,]* ?%%)%s*(.+)$")
+    if not value then
+        _, _, value, label = string.find(entry, "^([%+%-]?%%%d[%d%.,]*)%s*(.+)$")
+    end
+    if value then return value, label end
+
+    local _, numberEnd = string.find(entry, "^[%+%-]?%d[%d%.,]*")
+    if not numberEnd then return nil end
+    local valueEnd = UnitEnd(entry, numberEnd + 1, TIME_UNITS)
+        or UnitEnd(entry, numberEnd + 1, DISTANCE_UNITS) or numberEnd
+    _, _, label = string.find(string.sub(entry, valueEnd + 1), "^%.?%s+(.+)$")
+    if not label then return nil end
+    return string.sub(entry, 1, valueEnd), label
+end
+
+local function WriteSection(tip, section, color)
+    AddRule(tip, color)
+    tip:AddLine(SectionHeading(section.id), color[1], color[2], color[3])
+    local entries = SplitGameList(section.text)
+    for i = 1, table.getn(entries) do
+        local value, label = SplitEntry(entries[i])
+        if value then
+            tip:AddDoubleLine(label, value, 0.80, 0.82, 0.86, 1.00, 0.85, 0.42)
+        else
+            tip:AddLine(entries[i], 0.80, 0.82, 0.86, 1)
+        end
+    end
+end
+
+local function WriteStats(tip)
+    local line = ""
+    if page.statCount > 0 then
+        line = ColorDistances(table.concat(page.stats, DOT, 1, page.statCount))
+    end
+    if page.crit then
+        if line ~= "" then line = line .. DOT end
+        line = line .. CODE_CRIT .. page.crit .. "|r"
+    end
+    if line ~= "" then tip:AddLine(line, 0.72, 0.75, 0.80) end
+end
+
+local function WriteCooldown(tip, cdRest, cdMax)
+    local rest = tonumber(cdRest) or 0
+    local full = tonumber(cdMax) or 0
+    if rest > 0 then
+        tip:AddLine(string.format(L["Cooldown remaining: %.1fs"], rest), 0.25, 0.88, 1.00)
+    elseif full > 0 then
+        tip:AddLine(string.format(L["Cooldown: %.1fs"], full), 0.58, 0.60, 0.64)
+    end
+end
+
+-- Replaces the tooltip's content with `page`.
+local function WritePage(tip, cdRest, cdMax)
+    local color = SCHOOL_COLORS[page.school or "Physical"]
+    HideRules()
+    tip:ClearLines()
+    -- The colour code in the title also marks the tooltip as ours.
+    local title = SchoolCode(page.school or "Physical") .. page.title .. "|r"
+    if page.rank and page.rank ~= "" then
+        tip:AddDoubleLine(title, page.rank, 1, 1, 1, 0.58, 0.60, 0.64)
+    else
+        tip:AddLine(title, 1, 1, 1)
+    end
+    if page.school then
+        local kind = SchoolDamageLabel(page.school)
+        if page.cast and page.cast ~= "" then kind = kind .. DOT .. page.cast end
+        if page.cooldown and page.cooldown ~= "" then
+            tip:AddDoubleLine(kind, page.cooldown, color[1], color[2], color[3], 0.72, 0.75, 0.80)
+        else
+            tip:AddLine(kind, color[1], color[2], color[3])
+        end
+    end
+    WriteStats(tip)
+    if page.descCount > 0 then
+        AddRule(tip, color)
+        for i = 1, page.descCount do
+            tip:AddLine(ColorDescription(page.desc[i]), 0.90, 0.91, 0.94, 1)
+        end
+    end
+    for i = 1, page.sectionCount do
+        WriteSection(tip, page.sections[i], color)
+    end
+    WriteCooldown(tip, cdRest, cdMax)
+    tip:Show()
+    StretchRules(tip)
+    writtenSignature = Signature()
+end
+
+-------------------------------------------------------------------------------
+--  Tooltip Reader
+-------------------------------------------------------------------------------
+local function WithoutCodes(text)
+    text = string.gsub(text, "|c%x%x%x%x%x%x%x%x", "")
+    return (string.gsub(text, "|r", ""))
+end
+
+local function IsCastKind(text)
+    if IsGameWord("automatic", text) or IsGameWord("passive", text) then return true end
+    return text == "Instant" or text == "Channeled" or text == "Ranged"
+        or text == "Instant cast" or text == "Next melee"
+        or string.find(text, "^[%d%.]+ sec cast$") ~= nil
+end
+
+-- A sentence ends the block of short stat lines even when the cast line was
+-- not recognised. Abbreviated units ("1.5 sec.") are shorter than this.
+local function IsSentence(text)
+    if string.len(text) < 15 then return false end
+    return string.find(text, "[%.!]$") ~= nil or string.sub(text, -3) == "\227\128\130"
+end
+
+local function SectionStart(text)
+    for i = 1, table.getn(SECTION_IDS) do
+        local list = StripGamePrefix(SECTION_IDS[i], text)
+        if list then return SECTION_IDS[i], list end
+    end
+    return nil
+end
+
+-- Files one piece of game text on the page. The game's order is stats, cast
+-- line, description, sections; `inStats` is true until the cast line or the
+-- description was seen. Returns the new value of inStats.
+local function ReadPiece(left, right, inStats)
+    local id, list = SectionStart(left)
+    if id then
+        if right ~= "" then list = list .. " " .. right end
+        AddSection(id, list)
+        return false
+    end
+    if page.sectionCount > 0 then
+        -- A heading alone on its line has its list on the next one.
+        local section = page.sections[page.sectionCount]
+        if section.text == "" then
+            section.text = left
+            return false
+        end
+    end
+    if page.descCount == 0 then
+        local crit = MatchGame("crit", left, nil, true)
+        if crit and crit.p and crit.crit then
+            page.crit = string.format(L["%s crit · %s dmg"], crit.p .. "%", crit.crit .. "%")
+            if right ~= "" then AddStat(right) end
+            return inStats
+        end
+    end
+    if inStats then
+        if IsCastKind(left) or MatchGame("cooldown", right, nil, true) then
+            page.cast, page.cooldown = left, right
+            return false
+        end
+        if not IsSentence(left) then
+            AddStat(left)
+            AddStat(right)
+            return true
+        end
+    end
+    if left ~= "" and right ~= "" then left = left .. " " .. right end
+    if left ~= "" then AddDescription(left) end
+    return false
+end
+
+-- First school the description names. FindDamageSchool stops at phrases like
+-- "weapon damage", so the search goes on behind them.
+local function DescribedSchool()
+    local text = table.concat(page.desc, "\n", 1, page.descCount)
+    while text ~= "" do
+        local school = FindDamageSchool(text)
+        if school then return school end
+        local _, last = string.find(text, " damage", 1, true)
+        if not last then return nil end
+        text = string.sub(text, last + 1)
+    end
+    return nil
+end
+
+local readLeft, readRight = {}, {}
+local function FormatBlackwellAbilityTooltip(tip, cdRest, cdMax, abilityKey)
+    local lines = GetTooltipNumLines(tip)
+    local tipName = tip and tip:GetName()
+    if lines < 2 or not tipName then return false end
+    -- Copied out first: ClearLines empties the font strings.
+    for i = 1, lines do
+        readLeft[i] = TooltipText(tipName, "Left", i)
+        readRight[i] = TooltipText(tipName, "Right", i)
+    end
+    local title = Trim(readLeft[1])
+    if title == "" or string.find(title, "|c", 1, true) then return false end
+    if string.find(readLeft[2], "\194\183", 1, true) or string.find(readLeft[2], "|c", 1, true) then return false end
+
+    StartPage(LocalizedAbilityName(abilityKey, title), Trim(WithoutCodes(readRight[1])))
+    local inStats = true
+    for i = 2, lines do
+        local text = WithoutCodes(readLeft[i])
+        local right = Trim(WithoutCodes(readRight[i]))
+        local pos, length = 1, string.len(text)
+        repeat
+            local stop = string.find(text, "\n", pos, true) or length + 1
+            local piece = Trim(string.sub(text, pos, stop - 1))
+            if piece ~= "" or right ~= "" then
+                inStats = ReadPiece(piece, right, inStats)
+                right = ""
+            end
+            pos = stop + 1
+        until pos > length
     end
 
-    tip:Show()
-    writtenSignature = Signature()
+    page.school = DescribedSchool() or ListedSchool(EnglishNameOfKey(abilityKey)) or AbilitySchool(title)
+    WritePage(tip, cdRest, cdMax)
     return true
 end
 
+-- Our own short texts, for when the game has no tooltip for the ability.
 local function RenderFallbackTooltip(tip, nameOrId, rank, cdRest, cdMax, abilityKey)
-    HideRules()
-    tip:ClearLines()
+    local name = ResolveSpellKeyToName(abilityKey, nameOrId)
+    local norm = NormalizeName(name)
+    local entry = ABILITY_DESCRIPTIONS[norm] or ABILITY_DESCRIPTIONS[NormalizeName(abilityKey)]
 
-    local resolved = ResolveSpellKeyToName(nameOrId, nameOrId)
-    local norm = NormalizeName(resolved)
-    local info = ABILITY_DESCRIPTIONS[norm] or ABILITY_DESCRIPTIONS[nameOrId]
-    local school = SCHOOL_OF[resolved] or "Physical"
-    local tint = SCHOOL_COLORS[school] or SCHOOL_COLORS["Physical"]
-
-    local title = LocalizedAbilityName(abilityKey, (info and info.name) or resolved or L["Ability"])
-    local rankStr = (rank and tonumber(rank) and tonumber(rank) > 0) and (B:GameFormat("rank", B.LANG, { n = rank }) or ("Rank " .. tostring(rank))) or nil
-
-    if rankStr then
-        tip:AddDoubleLine(title, rankStr, tint[1], tint[2], tint[3], 0.60, 0.60, 0.60)
-    else
-        tip:AddLine(title, tint[1], tint[2], tint[3])
+    local title = entry and entry.name or name
+    title = LocalizedAbilityName(abilityKey, LocalizedAbilityName(norm, title))
+    if title == "" then title = L["Ability"] end
+    local rankNumber = tonumber(rank) or 0
+    local rankText = nil
+    if rankNumber > 0 then
+        rankText = B:GameFormat("rank", B.LANG, { n = math.floor(rankNumber) })
     end
 
-    if info then
-        local what = Hex(tint) .. school .. " damage|r"
-        local cast = info.cast or "Instant"
-        local cost = info.cost or ""
-        tip:AddDoubleLine(what .. " · " .. cast, cost, 0.65, 0.65, 0.65, 0.65, 0.65, 0.65)
-
-        if info.range and info.range ~= "" then
-            tip:AddLine(string.gsub(info.range, "([%d%.]+ yd)", "|cff99f2bf%1|r"), 0.65, 0.65, 0.65, 1)
-        end
-
-        if info.desc and info.desc ~= "" then
-            tip:AddLine(" ")
-            AddRule(GetTooltipNumLines(tip), tint)
-            local highlighted = HighlightText(info.desc, school, tint)
-            tip:AddLine(highlighted, 0.78, 0.78, 0.78, 1)
-        end
+    StartPage(title, rankText)
+    if entry then
+        page.cast = entry.cast
+        if entry.cost ~= "None" and entry.cost ~= entry.cast then AddStat(entry.cost) end
+        AddStat(entry.range)
+        if entry.desc and entry.desc ~= "" then AddDescription(entry.desc) end
+        page.school = DescribedSchool() or AbilitySchool(entry.name)
     end
-
-    if cdRest and cdRest > 0 then
-        tip:AddLine(" ")
-        AddRule(GetTooltipNumLines(tip), { 0.0, 0.90, 1.0 })
-        tip:AddLine(string.format(L["Cooldown remaining: %.1fs"], cdRest), 0.0, 0.90, 1.0)
-    elseif cdMax and cdMax > 0 then
-        tip:AddLine(" ")
-        AddRule(GetTooltipNumLines(tip), { 0.60, 0.60, 0.60 })
-        tip:AddLine(string.format(L["Cooldown: %.1fs"], cdMax), 0.60, 0.60, 0.60)
-    end
-
-    tip:Show()
-    writtenSignature = Signature()
+    WritePage(tip, cdRest, cdMax)
 end
 
 function mod:Create()
@@ -2508,7 +2415,7 @@ function mod:Create()
 
         tile.isBUIBuildTile = true
 
-        -- Tooltip handling (Full Cyberpunk ability tooltip with dynamic updates)
+        -- Tooltip handling (ability tooltip, kept up to date by the watcher below)
         tile:SetScript("OnEnter", function()
             activeBuildTile = this
             GameTooltip:SetOwner(this, "ANCHOR_TOP")
@@ -2674,7 +2581,7 @@ function mod:Create()
     f.buffBars = buffBars
 
     ---------------------------------------------------------------------------
-    --  Stored Level-Up Button (Cyberpunk pulse style)
+    --  Stored Level-Up Button
     ---------------------------------------------------------------------------
     local lvlUpBtn = CreateFrame("Button", "BUI_LevelUpButton", f)
     lvlUpBtn:SetWidth(180)
@@ -3052,10 +2959,8 @@ end
 
 -- Buff peaks and DoT tick history belong to one run; a new run starts empty.
 function mod:OnRunStart()
+    ResetEffectCounter()
     for k in pairs(buffMax) do buffMax[k] = nil end
-    for k in pairs(dotTicks) do dotTicks[k] = nil end
-    for k in pairs(fearHits) do fearHits[k] = nil end
-    for k in pairs(shoutCasts) do shoutCasts[k] = nil end
 end
 
 B:RegisterModule("build", mod)

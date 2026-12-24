@@ -411,44 +411,35 @@ function mod:ApplyOptions()
 end
 
 -------------------------------------------------------------------------------
---  Chat Spam Filter (Suppresses repetitive Azeroth Survivors level spam)
+--  Level-up spam filter
 -------------------------------------------------------------------------------
-local lastLevelUp = 0
+-- The stat gains ("+2 Strength") follow a level-up as plain system messages.
+local GAIN_WINDOW = 1.5
+local leveledAt
 
-local function FilterChatMessage(ev, frame, msg)
-    if not (B.db and B.db.filterChatSpam ~= false) then
-        return false
+-- Asked once per chat frame and event, so it must answer the same each time.
+local function IsUnwanted(what)
+    if what == "PLAYER_LEVEL_UP" then leveledAt = GetTime() end
+    local db = B.db
+    if not db or db.filterChatSpam == false then return false end
+    if what == "PLAYER_LEVEL_UP" then return true end
+    if what == "CHAT_MSG_RAID_BOSS_EMOTE" then return db.hideBanners == true end
+    if what == "CHAT_MSG_SYSTEM" and leveledAt and type(arg1) == "string" then
+        return GetTime() - leveledAt <= GAIN_WINDOW and string.find(arg1, "%+%d") ~= nil
     end
-
-    if ev == "PLAYER_LEVEL_UP" then
-        lastLevelUp = GetTime()
-        return true
-    end
-
-    if ev == "CHAT_MSG_SYSTEM" and msg then
-        -- Suppress stat increases directly following level up "+3% damage..."
-        if (GetTime() - lastLevelUp < 1.5) and string.find(msg, "%+%d") then
-            return true
-        end
-    end
-
-    if ev == "CHAT_MSG_RAID_BOSS_EMOTE" and B.db and B.db.hideBanners then
-        return true
-    end
-
     return false
 end
 
-if ChatFrame_OnEvent and not mod.hookedChatEvent then
+-- Wrapped at load, before the first message. A second load of this file has a
+-- new `mod`, but the module registered by the first one still carries the flag.
+local loadedBefore = B.modules.chat
+mod.hookedChatEvent = loadedBefore and loadedBefore.hookedChatEvent
+if type(ChatFrame_OnEvent) == "function" and not mod.hookedChatEvent then
     mod.hookedChatEvent = true
-    local orig_ChatFrame_OnEvent = ChatFrame_OnEvent
-    ChatFrame_OnEvent = function(ev)
-        if FilterChatMessage(ev, this, arg1) then
-            return
-        end
-        if orig_ChatFrame_OnEvent then
-            orig_ChatFrame_OnEvent(ev)
-        end
+    local stockOnEvent = ChatFrame_OnEvent
+    ChatFrame_OnEvent = function(ev, a1, a2, a3, a4, a5, a6, a7, a8, a9)
+        if IsUnwanted(ev or event) then return end
+        return stockOnEvent(ev, a1, a2, a3, a4, a5, a6, a7, a8, a9)
     end
 end
 

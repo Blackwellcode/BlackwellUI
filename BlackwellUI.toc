@@ -25,6 +25,7 @@ Locales\zh.lua
 Locales\ja.lua
 Locales\ko.lua
 SpellIcons.lua
+GameData.lua
 AbilityNames.lua
 GameStrings.lua
 ActionBars.lua

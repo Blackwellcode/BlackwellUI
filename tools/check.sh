@@ -7,6 +7,7 @@
 #   4. tools/l10n_tool.py catalog + check (13 locales complete, placeholders)
 #   5. tools/harness.lua (core: SavedVariables, stock state, ticker, locales)
 #   6. tools/harness_modules.lua (all TOC files, event-driven module paths)
+#      and harness_kinds / _pins / _build.lua (icons, plates, chat, radar pins, build row)
 #   7. /bw commands in README.md and Options.lua match the slash handler
 #   8. every texture comes from tools/gen_textures.py (no foreign images)
 #   9. release zip builds and contains no word of the untracked local list
@@ -59,6 +60,12 @@ result $?
 step "harness (Module)"
 lua tools/harness_modules.lua .
 result $?
+
+for part in kinds pins build; do
+    step "harness ($part)"
+    lua "tools/harness_$part.lua" .
+    result $?
+done
 
 step "slash commands"
 python -I - Options.lua README.md <<'PY'

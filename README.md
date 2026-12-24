@@ -237,7 +237,7 @@ flowchart TD
     O -->|"B.db.mod[module][key]"| DB[("SavedVariables<br/>BlackwellUIDB")]
     DB -->|"mod:ApplyOptions()"| M
     L["Locales<br/>13 translation files"] --> M
-    TOOLS["Python tools<br/>gen_spellicons · gen_abilitynames · gen_gamestrings"] -->|"generated Lua tables"| M
+    TOOLS["Python tools<br/>gen_spellicons · gen_abilitynames · gen_gamestrings · gen_gamedata"] -->|"generated Lua tables"| M
 ```
 
 - Every module runs isolated: an error in one module is reported once and does not stop the others.

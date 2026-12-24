@@ -45,13 +45,6 @@ B.THEMES = {
     ["Monolith"]      = { r = 226/255, g = 232/255, b = 240/255 }, -- Cold Platinum (#e2e8f0)
     ["Class Colored"] = { class = true },
     ["Custom"]        = { custom = true },
-
-    -- Legacy aliases
-    ["Forever"]       = { r = 220/255, g = 167/255, b = 127/255 },
-    ["Horde"]         = { r = 255/255, g = 90/255,  b = 31/255  },
-    ["Alliance"]      = { r = 63/255,  g = 167/255, b = 255/255 },
-    ["Midnight"]      = { r = 120/255, g = 65/255,  b = 200/255 },
-    ["Dark"]          = { r = 1,       g = 1,       b = 1       },
 }
 B.THEME_ORDER = { "Blackwell", "Crimson", "Amber", "Emerald", "Violet", "Monolith", "Class Colored", "Custom" }
 
@@ -438,577 +431,126 @@ local function CoreNormalize(name)
     return s
 end
 
-local MASTER_ABILITY_ICONS = {
-    -- Warrior
-    ["cleave"] = "Interface\\Icons\\Ability_Warrior_Cleave",
-    ["whirlwind"] = "Interface\\Icons\\Ability_Whirlwind",
-    ["thunder_clap"] = "Interface\\Icons\\Spell_Nature_ThunderClap",
-    ["mortal_strike"] = "Interface\\Icons\\Ability_Warrior_SavageBlow",
-    ["execute"] = "Interface\\Icons\\INV_Sword_48",
-    ["demo_shout"] = "Interface\\Icons\\Ability_Warrior_WarCry",
-    ["demoralizing_shout"] = "Interface\\Icons\\Ability_Warrior_WarCry",
-    ["battle_shout"] = "Interface\\Icons\\Ability_Warrior_BattleShout",
-    ["bloodthirst"] = "Interface\\Icons\\Spell_Nature_BloodLust",
-    ["rend"] = "Interface\\Icons\\Ability_Gouge",
-    ["shield_slam"] = "Interface\\Icons\\INV_Shield_05",
-    ["bloodrage"] = "Interface\\Icons\\Ability_Racial_BloodRage",
-    ["charge"] = "Interface\\Icons\\Ability_Warrior_Charge",
-    ["heroic_leap"] = "Interface\\Icons\\Ability_Warrior_Charge",
-    ["bladestorm"] = "Interface\\Icons\\Ability_Whirlwind",
-    ["deep_wounds"] = "Interface\\Icons\\Ability_BackStab",
-    ["rampage"] = "Interface\\Icons\\Ability_Warrior_Rampage",
-    ["flurry"] = "Interface\\Icons\\Ability_GhoulFrenzy",
-    ["sweeping_strikes"] = "Interface\\Icons\\Ability_Rogue_SliceDice",
-    ["enrage"] = "Interface\\Icons\\Spell_Shadow_UnholyFrenzy",
-    ["death_wish"] = "Interface\\Icons\\Spell_Shadow_DeathPact",
-    ["last_stand"] = "Interface\\Icons\\Spell_Holy_AshesToAshes",
-    ["shield_wall"] = "Interface\\Icons\\Ability_Warrior_ShieldWall",
-    ["retaliation"] = "Interface\\Icons\\Ability_Warrior_Challange",
-    ["recklessness"] = "Interface\\Icons\\Ability_CriticalStrike",
-    ["overpower"] = "Interface\\Icons\\Ability_MeleeDamage",
-    ["slam"] = "Interface\\Icons\\Ability_Warrior_DecisiveStrike",
-    ["hamstring"] = "Interface\\Icons\\Ability_ShockWave",
-    ["mocking_blow"] = "Interface\\Icons\\Ability_Warrior_PunishingBlow",
-    ["taunt"] = "Interface\\Icons\\Spell_Nature_Reincarnation",
-    ["disarm"] = "Interface\\Icons\\Ability_Warrior_Disarm",
-    ["pummel"] = "Interface\\Icons\\INV_Gauntlets_04",
-    ["shield_bash"] = "Interface\\Icons\\Ability_Warrior_ShieldBash",
-    ["intercept"] = "Interface\\Icons\\Ability_Rogue_Sprint",
-    ["berserker_rage"] = "Interface\\Icons\\Spell_Nature_AncestralGuardian",
-    ["blood_frenzy"] = "Interface\\Icons\\Ability_Warrior_BloodFrenzy",
-    ["second_wind"] = "Interface\\Icons\\Ability_Hunter_Harass",
-    ["victory_rush"] = "Interface\\Icons\\Ability_Warrior_Devastate",
-    ["devastate"] = "Interface\\Icons\\INV_Sword_11",
-    ["shockwave"] = "Interface\\Icons\\Ability_Warrior_Shockwave",
-    ["heroic_strike"] = "Interface\\Icons\\Ability_Rogue_Ambush",
-    ["sunder_armor"] = "Interface\\Icons\\Ability_Warrior_Sunder",
-    ["concussion_blow"] = "Interface\\Icons\\Ability_ThunderBolt",
+-------------------------------------------------------------------------------
+--  Ability icons
+-------------------------------------------------------------------------------
+local ICON_DIR = "Interface\\Icons\\"
+local UNKNOWN_ICON = ICON_DIR .. "INV_Misc_QuestionMark"
+local ITEM_SCAN_GAP = 1
+local BOOK_SCAN_GAP = 2
+local SHORTEST_PREFIX = 4
+local MAX_COLON_DEPTH = 4
+local MAX_LOOKUPS = 1000
 
-    -- Paladin
-    ["consecration"] = "Interface\\Icons\\Spell_Holy_InnerFire",
-    ["exorcism"] = "Interface\\Icons\\Spell_Holy_Excorcism_02",
-    ["hammer_of_wrath"] = "Interface\\Icons\\Ability_ThunderClap",
-    ["holy_shock"] = "Interface\\Icons\\Spell_Holy_SearingLight",
-    ["holy_wrath"] = "Interface\\Icons\\Spell_Holy_Excorcism",
-    ["judgement"] = "Interface\\Icons\\Spell_Holy_RighteousFury",
-    ["hammer_of_justice"] = "Interface\\Icons\\Spell_Holy_SealOfMight",
-    ["holy_light"] = "Interface\\Icons\\Spell_Holy_HolyBolt",
-    ["divine_shield"] = "Interface\\Icons\\Spell_Holy_DivineIntervention",
-    ["holy_shield"] = "Interface\\Icons\\Spell_Holy_BlessingOfProtection",
-    ["redemption"] = "Interface\\Icons\\Spell_Holy_Resurrection",
-    ["blessing_of_freedom"] = "Interface\\Icons\\Spell_Holy_SealOfValor",
-
-    -- Hunter
-    ["auto_shot"] = "Interface\\Icons\\INV_Weapon_Bow_07",
-    ["arcane_shot"] = "Interface\\Icons\\Ability_ImpalingBolt",
-    ["multi_shot"] = "Interface\\Icons\\Ability_UpgradeMoonGlaive",
-    ["serpent_sting"] = "Interface\\Icons\\Ability_Hunter_Quickshot",
-    ["volley"] = "Interface\\Icons\\Ability_Marksmanship",
-    ["explosive_trap"] = "Interface\\Icons\\Spell_Fire_SelfDestruct",
-    ["concussive_shot"] = "Interface\\Icons\\Spell_Frost_Stun",
-    ["aimed_shot"] = "Interface\\Icons\\INV_Spear_07",
-    ["immolation_trap"] = "Interface\\Icons\\Spell_Fire_FlameShock",
-    ["frost_trap"] = "Interface\\Icons\\Spell_Frost_FreezingBreath",
-    ["hunters_mark"] = "Interface\\Icons\\Ability_Hunter_SniperShot",
-    ["aspect_of_the_cheetah"] = "Interface\\Icons\\Ability_Mount_JungleTiger",
-
-    -- Rogue
-    ["sinister_strike"] = "Interface\\Icons\\Spell_Shadow_RitualOfSacrifice",
-    ["eviscerate"] = "Interface\\Icons\\Ability_Rogue_Eviscerate",
-    ["blade_flurry"] = "Interface\\Icons\\Ability_Warrior_PunishingBlow",
-    ["rupture"] = "Interface\\Icons\\Ability_Rogue_Rupture",
-    ["kidney_shot"] = "Interface\\Icons\\Ability_Rogue_KidneyShot",
-    ["gouge"] = "Interface\\Icons\\Ability_Gouge",
-    ["ghostly_strike"] = "Interface\\Icons\\Spell_Shadow_Curse",
-    ["adrenaline_rush"] = "Interface\\Icons\\Spell_Shadow_ShadowWordDominate",
-    ["backstab"] = "Interface\\Icons\\Ability_BackStab",
-    ["slice_and_dice"] = "Interface\\Icons\\Ability_Rogue_SliceDice",
-    ["seal_fate"] = "Interface\\Icons\\Spell_Shadow_ChillTouch",
-    ["sprint"] = "Interface\\Icons\\Ability_Rogue_Sprint",
-
-    -- Priest
-    ["smite"] = "Interface\\Icons\\Spell_Holy_HolySmite",
-    ["sw_pain"] = "Interface\\Icons\\Spell_Shadow_ShadowWordPain",
-    ["shadow_word_pain"] = "Interface\\Icons\\Spell_Shadow_ShadowWordPain",
-    ["mind_blast"] = "Interface\\Icons\\Spell_Shadow_UnholyFrenzy",
-    ["holy_nova"] = "Interface\\Icons\\Spell_Holy_HolyNova",
-    ["pw_shield"] = "Interface\\Icons\\Spell_Holy_PowerWordShield",
-    ["power_word_shield"] = "Interface\\Icons\\Spell_Holy_PowerWordShield",
-    ["weakened_soul"] = "Interface\\Icons\\Spell_Holy_AshesToAshes",
-    ["renew"] = "Interface\\Icons\\Spell_Holy_Renew",
-    ["holy_fire"] = "Interface\\Icons\\Spell_Holy_SearingLight",
-    ["mind_flay"] = "Interface\\Icons\\Spell_Shadow_SiphonMana",
-    ["psychic_scream"] = "Interface\\Icons\\Spell_Shadow_PsychicScream",
-    ["devouring_plague"] = "Interface\\Icons\\Spell_Shadow_BlackPlague",
-    ["lightwell"] = "Interface\\Icons\\Spell_Holy_SummonLightwell",
-    ["penance"] = "Interface\\Icons\\Spell_Holy_HolySmite",
-    ["fade"] = "Interface\\Icons\\Spell_Magic_LesserInvisibilty",
-
-    -- Shaman
-    ["lightning_bolt"] = "Interface\\Icons\\Spell_Nature_Lightning",
-    ["chain_lightning"] = "Interface\\Icons\\Spell_Nature_ChainLightning",
-    ["earth_shock"] = "Interface\\Icons\\Spell_Nature_EarthShock",
-    ["flame_shock"] = "Interface\\Icons\\Spell_Fire_FlameShock",
-    ["frost_shock"] = "Interface\\Icons\\Spell_Frost_FrostShock",
-    ["lightning_shield"] = "Interface\\Icons\\Spell_Nature_LightningShield",
-    ["magma_totem"] = "Interface\\Icons\\Spell_Fire_SelfDestruct",
-    ["searing_totem"] = "Interface\\Icons\\Spell_Fire_SearingTotem",
-    ["fire_nova"] = "Interface\\Icons\\Spell_Fire_SealOfFire",
-    ["healing_wave"] = "Interface\\Icons\\Spell_Nature_MagicImmunity",
-    ["call_of_flame"] = "Interface\\Icons\\Spell_Fire_Immolation",
-    ["ghost_wolf"] = "Interface\\Icons\\Spell_Nature_SpiritWolf",
-
-    -- Mage
-    ["fireball"] = "Interface\\Icons\\Spell_Fire_FlameBolt",
-    ["frostbolt"] = "Interface\\Icons\\Spell_Frost_FrostBolt02",
-    ["arcane_missiles"] = "Interface\\Icons\\Spell_Nature_StarFall",
-    ["frost_nova"] = "Interface\\Icons\\Spell_Frost_FrostNova",
-    ["arcane_explosion"] = "Interface\\Icons\\Spell_Nature_WispSplode",
-    ["blizzard"] = "Interface\\Icons\\Spell_Frost_IceStorm",
-    ["flamestrike"] = "Interface\\Icons\\Spell_Fire_SelfDestruct",
-    ["fire_blast"] = "Interface\\Icons\\Spell_Fire_Fireball",
-    ["cone_of_cold"] = "Interface\\Icons\\Spell_Frost_Glacier",
-    ["blast_wave"] = "Interface\\Icons\\Spell_Holy_Excorcism_02",
-    ["pyroblast"] = "Interface\\Icons\\Spell_Fire_Fireball02",
-    ["ice_barrier"] = "Interface\\Icons\\Spell_Ice_Lament",
-    ["polymorph"] = "Interface\\Icons\\Spell_Nature_Polymorph",
-    ["arcane_power"] = "Interface\\Icons\\Spell_Nature_Lightning",
-    ["blink"] = "Interface\\Icons\\Spell_Arcane_Blink",
-
-    -- Warlock
-    ["shadow_bolt"] = "Interface\\Icons\\Spell_Shadow_ShadowBolt",
-    ["corruption"] = "Interface\\Icons\\Spell_Shadow_AbominationExplosion",
-    ["immolate"] = "Interface\\Icons\\Spell_Fire_Immolation",
-    ["curse_of_agony"] = "Interface\\Icons\\Spell_Shadow_CurseOfSargeras",
-    ["rain_of_fire"] = "Interface\\Icons\\Spell_Shadow_RainOfFire",
-    ["hellfire"] = "Interface\\Icons\\Spell_Fire_Incinerate",
-    ["death_coil"] = "Interface\\Icons\\Spell_Shadow_DeathCoil",
-    ["searing_pain"] = "Interface\\Icons\\Spell_Fire_SoulBurn",
-    ["drain_life"] = "Interface\\Icons\\Spell_Shadow_LifeDrain02",
-    ["fear"] = "Interface\\Icons\\Spell_Shadow_Possession",
-    ["soul_fire"] = "Interface\\Icons\\Spell_Fire_Fireball02",
-
-    -- Druid
-    ["wrath"] = "Interface\\Icons\\Spell_Nature_AbolishMagic",
-    ["moonfire"] = "Interface\\Icons\\Spell_Nature_StarFall",
-    ["starfire"] = "Interface\\Icons\\Spell_Arcane_StarFire",
-    ["hurricane"] = "Interface\\Icons\\Spell_Nature_Cyclone",
-    ["insect_swarm"] = "Interface\\Icons\\Spell_Nature_InsectSwarm",
-    ["entangling_roots"] = "Interface\\Icons\\Spell_Nature_StrangleVines",
-    ["rejuvenation"] = "Interface\\Icons\\Spell_Nature_Rejuvenation",
-    ["regrowth"] = "Interface\\Icons\\Spell_Nature_ResistNature",
-    ["thorns"] = "Interface\\Icons\\Spell_Nature_Thorns",
-    ["swipe"] = "Interface\\Icons\\INV_Misc_MonsterClaw_03",
-    ["faerie_fire"] = "Interface\\Icons\\Spell_Nature_FaerieFire",
-
-    -- Racials
-    ["blood_fury"] = "Interface\\Icons\\Racial_Orc_BerserkerStrength",
-    ["berserking"] = "Interface\\Icons\\Racial_Troll_Berserk",
-    ["war_stomp"] = "Interface\\Icons\\Ability_WarStomp",
-    ["will_of_the_forsaken"] = "Interface\\Icons\\Spell_Shadow_RaiseDead",
-    ["stoneform"] = "Interface\\Icons\\Spell_Shadow_UnholyStrength",
-    ["escape_artist"] = "Interface\\Icons\\Ability_Rogue_Trip",
-    ["shadowmeld"] = "Interface\\Icons\\Ability_Ambush",
-    ["perception"] = "Interface\\Icons\\Spell_Nature_Sleep",
+-- Weapon attacks have no art of their own: they show what the hero holds.
+local MELEE = { slot = 16, bare = ICON_DIR .. "INV_Sword_04" }
+local RANGED = { slot = 18, bare = ICON_DIR .. "INV_Weapon_Bow_07" }
+local WAND = { slot = 18, bare = ICON_DIR .. "INV_Wand_01" }
+local WEAPON_WORDS = {
+    melee = MELEE, attack = MELEE, auto_attack = MELEE, autoattack = MELEE, swing = MELEE,
+    physical = MELEE, hero_melee = MELEE, cuerpo_a_cuerpo = MELEE, nahkampf = MELEE,
+    shoot = RANGED, auto_shot = RANGED, autoshot = RANGED, ranged = RANGED, bow = RANGED,
+    disparo_automatico = RANGED, automatischer_schuss = RANGED,
+    wand = WAND, shoot_wand = WAND,
 }
-B.MASTER_ABILITY_ICONS = MASTER_ABILITY_ICONS
 
-local EXTRA_ABILITY_ICONS = {
-    ["Pets"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["Pet"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["pets"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["pet"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["Pad"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["pad"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["Melee"] = "Interface\\Icons\\INV_Sword_04",
-    ["Auto Attack"] = "Interface\\Icons\\INV_Sword_04",
-    ["Damage Shield"] = "Interface\\Icons\\Spell_Nature_Thorns",
-    ["Hot Streak"] = "Interface\\Icons\\Spell_Fire_Fireball02",
-    ["Windfury"] = "Interface\\Icons\\Spell_Nature_Cyclone",
-    ["Lightning Overload"] = "Interface\\Icons\\Spell_Nature_CallStorm",
-    ["Shadowy Apparitions"] = "Interface\\Icons\\Spell_Shadow_Haunting",
-    ["Seed of Corruption"] = "Interface\\Icons\\Spell_Shadow_CurseOfMannoroth",
-    ["Maelstrom Weapon"] = "Interface\\Icons\\Spell_Nature_Lightning",
-    ["Leech"] = "Interface\\Icons\\Spell_Shadow_LifeDrain",
-    ["Onyxia Tooth Pendant"] = "Interface\\Icons\\INV_Jewelry_Necklace_09",
-    ["Choker of the Fire Lord"] = "Interface\\Icons\\INV_Jewelry_Amulet_05",
-    ["Choker of Enlightenment"] = "Interface\\Icons\\INV_Jewelry_Necklace_10",
-    ["Prestor's Talisman of Connivery"] = "Interface\\Icons\\INV_Jewelry_Necklace_17",
-    ["Animated Chain Necklace"] = "Interface\\Icons\\INV_Jewelry_Necklace_01",
-    ["Woven Ivy Necklace"] = "Interface\\Icons\\INV_Misc_Herb_15",
-    ["Amulet of the Darkmoon"] = "Interface\\Icons\\INV_Jewelry_Necklace_14",
-    ["Jeklik's Opaline Talisman"] = "Interface\\Icons\\INV_Jewelry_Necklace_03",
-    ["The Eye of Hakkar"] = "Interface\\Icons\\INV_Jewelry_Necklace_22",
-    ["Medallion of Steadfast Might"] = "Interface\\Icons\\INV_Jewelry_Amulet_03",
-    ["Amulet of Vek'nilash"] = "Interface\\Icons\\INV_Jewelry_Necklace_AhnQiraj_01",
-    ["Pendant of the Fallen Dragon"] = "Interface\\Icons\\INV_Jewelry_Necklace_12",
-    ["Malice Stone Pendant"] = "Interface\\Icons\\INV_Jewelry_Necklace_29",
-    ["Infernal"] = "Interface\\Icons\\Spell_Shadow_SummonInfernal",
-    ["Doomguard"] = "Interface\\Icons\\Spell_Shadow_SummonInfernal",
-    ["Felguard"] = "Interface\\Icons\\Spell_Shadow_Metamorphosis",
-    ["Divine Storm"] = "Interface\\Icons\\Spell_Holy_SealOfRighteousness",
-    ["Imp"] = "Interface\\Icons\\Spell_Shadow_SummonImp",
-    ["Felhunter"] = "Interface\\Icons\\Spell_Shadow_SummonFelHunter",
-    ["Succubus"] = "Interface\\Icons\\Spell_Shadow_SummonSuccubus",
-    ["Pit Lord"] = "Interface\\Icons\\Spell_Shadow_UnholyStrength",
-    ["Water Elemental"] = "Interface\\Icons\\Spell_Frost_SummonWaterElemental",
-    ["Treant"] = "Interface\\Icons\\Spell_Nature_ForceOfNature",
-    ["Spirit Wolf"] = "Interface\\Icons\\Spell_Nature_SpiritWolf",
-    ["Wolf"] = "Interface\\Icons\\Ability_Hunter_Pet_Wolf",
-    ["Raptor"] = "Interface\\Icons\\Ability_Hunter_Pet_Raptor",
-    ["Amulet of the Ancients"] = "Interface\\Icons\\INV_Jewelry_Necklace_13",
-    ["Amulet of the Inferno"] = "Interface\\Icons\\INV_Jewelry_Necklace_AhnQiraj_03",
-    ["Arcane Fortitude"] = "Interface\\Icons\\Spell_Arcane_ArcaneResilience",
-    ["Arcane Reach"] = "Interface\\Icons\\Spell_Arcane_StarFire",
-    ["Archimtiros' Ring of Reckoning"] = "Interface\\Icons\\INV_Jewelry_Ring_40",
-    ["Ardent Defender"] = "Interface\\Icons\\Spell_Holy_HolyProtection",
-    ["Band of Accuria"] = "Interface\\Icons\\INV_Jewelry_Ring_15",
-    ["Blackhand's Breadth"] = "Interface\\Icons\\INV_Misc_ArmorKit_09",
-    ["Blessed Life"] = "Interface\\Icons\\Spell_Holy_GreaterBlessingofSanctuary",
-    ["Blooddrinker's Band"] = "Interface\\Icons\\INV_Jewelry_Ring_49Naxxramas",
-    ["Breath of the Black Dragon"] = "Interface\\Icons\\INV_Jewelry_Necklace_27Naxxramas",
-    ["Call of the Elements"] = "Interface\\Icons\\Spell_Totem_WardOfDraining",
-    ["Contagion"] = "Interface\\Icons\\Spell_Shadow_PlagueCloud",
-    ["Dashing Scarlet Cloak"] = "Interface\\Icons\\INV_Misc_Cape_08",
-    ["Daybreak"] = "Interface\\Icons\\Spell_Holy_Excorcism",
-    ["Defias Bandana"] = "Interface\\Icons\\INV_Misc_Bandana_03",
-    ["Demonic Empowerment"] = "Interface\\Icons\\Spell_Nature_RemoveCurse",
-    ["Demonic Supremacy"] = "Interface\\Icons\\Spell_Shadow_CurseOfAchimonde",
-    ["Explosive Ammunition"] = "Interface\\Icons\\Spell_Fire_SelfDestruct",
-    ["Ferocious Inspiration"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["Fortified"] = "Interface\\Icons\\Ability_Warrior_ShieldWall",
-    ["Gnomish Goggles"] = "Interface\\Icons\\INV_Helmet_47",
-    ["Gnomish Universal Remote"] = "Interface\\Icons\\INV_Misc_PocketWatch_01",
-    ["Gold-sniffer"] = "Interface\\Icons\\INV_Misc_Coin_01",
-    ["Hallowed Ground"] = "Interface\\Icons\\Spell_Holy_SealOfProtection",
-    ["Hammer of the Righteous"] = "Interface\\Icons\\Spell_Holy_BlessingOfProtection",
-    ["Heart of the Earthshaker"] = "Interface\\Icons\\INV_Jewelry_Necklace_AhnQiraj_02",
-    ["Heavy Dark Iron Ring"] = "Interface\\Icons\\INV_Jewelry_Ring_14",
-    ["Heavy Shield"] = "Interface\\Icons\\INV_Shield_05",
-    ["Holy Concentration"] = "Interface\\Icons\\Spell_Holy_SpellWarding",
-    ["Holy Guidance"] = "Interface\\Icons\\Spell_Holy_SealOfSalvation",
-    ["Horde Officer's Tabard"] = "Interface\\Icons\\INV_Misc_TabardPVP_03",
-    ["Horn of the Warchief"] = "Interface\\Icons\\INV_Misc_Horn_01",
-    ["Improved Berserker Stance"] = "Interface\\Icons\\Ability_Racial_Avatar",
-    ["Improved Consecration"] = "Interface\\Icons\\Spell_Holy_InnerFire",
-    ["Improved Ice Barrier"] = "Interface\\Icons\\Spell_Ice_Lament",
-    ["Improved Multi-Shot"] = "Interface\\Icons\\Ability_UpgradeMoonGlaive",
-    ["Improved Shield Slam"] = "Interface\\Icons\\Ability_Warrior_ShieldBash",
-    ["Improved Whirlwind"] = "Interface\\Icons\\Ability_Whirlwind",
-    ["Insignia of the Horde"] = "Interface\\Icons\\INV_Jewelry_TrinketPVP_02",
-    ["Keen Eye"] = "Interface\\Icons\\INV_Misc_Spyglass_02",
-    ["Kill Shot"] = "Interface\\Icons\\INV_Weapon_Rifle_08",
-    ["Killing Spree"] = "Interface\\Icons\\Ability_Rogue_Sprint",
-    ["Lifegiving Gem"] = "Interface\\Icons\\INV_Misc_Gem_Pearl_05",
-    ["Light's Grace"] = "Interface\\Icons\\Spell_Holy_SearingLight",
-    ["Long Leash"] = "Interface\\Icons\\Ability_Hunter_BeastCall",
-    ["Major Soulstone"] = "Interface\\Icons\\INV_Misc_Orb_04",
-    ["Mark of Fordring"] = "Interface\\Icons\\INV_Jewelry_Talisman_07",
-    ["Master Dragonslayer's Ring"] = "Interface\\Icons\\INV_Jewelry_Ring_41",
-    ["Medallion of the Bladestorm"] = "Interface\\Icons\\INV_Jewelry_Necklace_30Naxxramas",
-    ["Mortal Wounds"] = "Interface\\Icons\\Ability_Warrior_SavageBlow",
-    ["Mutilate"] = "Interface\\Icons\\INV_Weapon_ShortBlade_05",
-    ["Onyxia Blood Talisman"] = "Interface\\Icons\\Spell_Shadow_LifeDrain",
-    ["Opening Hand"] = "Interface\\Icons\\INV_Misc_Book_09",
-    ["Pact of the Annihilan"] = "Interface\\Icons\\Spell_Shadow_UnholyStrength",
-    ["Pendant of the Plague"] = "Interface\\Icons\\INV_Jewelry_Necklace_18",
-    ["Piercing Shots"] = "Interface\\Icons\\Ability_PierceDamage",
-    ["Pristine Enchanted South Seas Kelp"] = "Interface\\Icons\\INV_Jewelry_Necklace_26",
-    ["Protection"] = "Interface\\Icons\\Spell_Holy_DevotionAura",
-    ["Purifying Power"] = "Interface\\Icons\\Spell_Holy_Purify",
-    ["Quick Paws"] = "Interface\\Icons\\Ability_Hunter_Pet_Cat",
-    ["Quick Strike Ring"] = "Interface\\Icons\\INV_Jewelry_Ring_07",
-    ["Radiance"] = "Interface\\Icons\\Spell_Holy_HolyNova",
-    ["Rapture"] = "Interface\\Icons\\Spell_Holy_PowerInfusion",
-    ["Ring of Spell Power"] = "Interface\\Icons\\INV_Jewelry_Ring_38",
-    ["Ring of the Devoured"] = "Interface\\Icons\\INV_Jewelry_Ring_AhnQiraj_05",
-    ["Royal Seal of Eldre'Thalas"] = "Interface\\Icons\\INV_Jewelry_Talisman_10",
-    ["Rune-hound"] = "Interface\\Icons\\INV_Misc_Rune_01",
-    ["Sacred Duty"] = "Interface\\Icons\\Spell_Holy_DivineIntervention",
-    ["Sanctified Light"] = "Interface\\Icons\\Spell_Holy_HealingFocus",
-    ["Seal of the Damned"] = "Interface\\Icons\\INV_Jewelry_Ring_51Naxxramas",
-    ["Second Thoughts"] = "Interface\\Icons\\Spell_Nature_TimeStop",
-    ["Shadow Dance"] = "Interface\\Icons\\Spell_Shadow_LifeDrain",
-    ["Shadow Embrace"] = "Interface\\Icons\\Spell_Shadow_AbominationExplosion",
-    ["Shield Mastery"] = "Interface\\Icons\\Ability_Defend",
-    ["Soul Devourer"] = "Interface\\Icons\\Spell_Shadow_SummonFelHunter",
-    ["Spiritual Attunement"] = "Interface\\Icons\\Spell_Holy_BlessedRecovery",
-    ["Star of Mystaria"] = "Interface\\Icons\\INV_Enchant_EssenceMagicLarge",
-    ["Stormcaller's Amulet"] = "Interface\\Icons\\INV_Jewelry_Necklace_16",
-    ["Summon Infernal"] = "Interface\\Icons\\Spell_Shadow_SummonInfernal",
-    ["Tabard of the Horde"] = "Interface\\Icons\\INV_Misc_TabardPVP_01",
-    ["Talisman of the Tempest"] = "Interface\\Icons\\INV_Jewelry_Necklace_AhnQiraj_04",
-    ["Talvash's Enhancing Necklace"] = "Interface\\Icons\\INV_Jewelry_Necklace_02",
-    ["The Art of War"] = "Interface\\Icons\\Spell_Holy_Excorcism_02",
-    ["The Eternal Talisman"] = "Interface\\Icons\\INV_Jewelry_Necklace_19",
-    ["The Reaper's Amulet"] = "Interface\\Icons\\INV_Jewelry_Necklace_28Naxxramas",
-    ["Tiny Gordok"] = "Interface\\Icons\\INV_Crown_01",
-    ["Titan"] = "Interface\\Icons\\Ability_Warrior_DefensiveStance",
-    ["Toxic Bloom"] = "Interface\\Icons\\Spell_Nature_NullifyPoison",
-    ["Trauma"] = "Interface\\Icons\\Ability_Warrior_DecisiveStrike",
-    ["Tree of Life"] = "Interface\\Icons\\Spell_Nature_ResistNature",
-    ["Veteran's Lessons"] = "Interface\\Icons\\INV_Misc_Book_11",
-    ["Warsong Battle Tabard"] = "Interface\\Icons\\INV_Shirt_GuildTabard_01",
-    ["Weighted Hammer"] = "Interface\\Icons\\Spell_Holy_SealOfMight",
-    ["Wisp-herder"] = "Interface\\Icons\\Spell_Nature_WispSplode",
-    ["Zul'Gurub Mask"] = "Interface\\Icons\\INV_Mask_02",
+-- Companions and effects the game data has no icon for.
+local EXTRA_ICONS = {
+    pet = "Ability_Hunter_BeastCall",
+    pets = "Ability_Hunter_BeastCall",
+    wolf = "Ability_Mount_WhiteDireWolf",
+    spirit_wolf = "Ability_Mount_WhiteDireWolf",
+    raptor = "Ability_Hunter_Pet_Raptor",
+    treant = "Spell_Nature_ForceOfNature",
+    damage_shield = "Spell_Nature_Thorns",
+    protection = "Ability_Warrior_DefensiveStance",
+    heroic_leap = "Ability_Warrior_Charge",
+    victory_rush = "Ability_Warrior_InnerRage",
+    maelstrom_weapon = "Spell_Nature_Cyclone",
+    rafaga = "Ability_GhoulFrenzy",
+    pit_lord = "Spell_Shadow_SummonInfernal",
+    tiny_gordok = "INV_Mace_15",
 }
-B.EXTRA_ABILITY_ICONS = EXTRA_ABILITY_ICONS
 
-local LOCALIZED_SPELL_MAP = {
-    -- Spanish (esES)
-    ["rajar"] = "cleave",
-    ["torbellino"] = "whirlwind",
-    ["rafaga"] = "flurry",
-    ["desenfreno"] = "rampage",
-    ["ejecutar"] = "execute",
-    ["heridas_profundas"] = "deep_wounds",
-    ["golpe_mortal"] = "mortal_strike",
-    ["atronar"] = "thunder_clap",
-    ["grito_de_batalla"] = "battle_shout",
-    ["grito_desmoralizador"] = "demoralizing_shout",
-    ["sed_de_sangre"] = "bloodthirst",
-    ["desgarrar"] = "rend",
-    ["embate_con_escudo"] = "shield_slam",
-    ["ira_sangrienta"] = "bloodrage",
-    ["cargar"] = "charge",
-    ["golpes_de_barrido"] = "sweeping_strikes",
-    ["abrumar"] = "overpower",
-    ["embate"] = "slam",
-    ["seccionar"] = "hamstring",
-    ["muro_de_escudo"] = "shield_wall",
-    ["temeridad"] = "recklessness",
-    ["ira_rabiosa"] = "berserker_rage",
-    ["torbellino_de_acero"] = "bladestorm",
-    ["filotormenta"] = "bladestorm",
-    ["salto_heroico"] = "heroic_leap",
-    ["provocar"] = "taunt",
-    ["desarmar"] = "disarm",
-    ["zurrar"] = "pummel",
-    ["azote_de_escudo"] = "shield_bash",
-    ["interceptar"] = "intercept",
-    ["ola_de_choque"] = "shockwave",
-    ["golpe_heroico"] = "heroic_strike",
-    ["hender_armadura"] = "sunder_armor",
-    ["golpe_de_conmocion"] = "concussion_blow",
-    ["consagracion"] = "consecration",
-    ["exorcismo"] = "exorcism",
-    ["martillo_de_colera"] = "hammer_of_wrath",
-    ["choque_sagrado"] = "holy_shock",
-    ["colera_sagrada"] = "holy_wrath",
-    ["sentencia"] = "judgement",
-    ["martillo_de_justicia"] = "hammer_of_justice",
-    ["luz_sagrada"] = "holy_light",
-    ["escudo_divino"] = "divine_shield",
-    ["escudo_sagrado"] = "holy_shield",
-    ["disparo_automatico"] = "auto_shot",
-    ["disparo_arcano"] = "arcane_shot",
-    ["multidisparo"] = "multi_shot",
-    ["picadura_de_serpiente"] = "serpent_sting",
-    ["salva"] = "volley",
-    ["trampa_explosiva"] = "explosive_trap",
-    ["disparo_de_conmocion"] = "concussive_shot",
-    ["disparo_de_punteria"] = "aimed_shot",
-    ["golpe_siniestro"] = "sinister_strike",
-    ["eviscerar"] = "eviscerate",
-    ["aluvion_de_acero"] = "blade_flurry",
-    ["ruptura"] = "rupture",
-    ["golpe_en_los_rinones"] = "kidney_shot",
-    ["gubia"] = "gouge",
-    ["subidon_de_adrenalina"] = "adrenaline_rush",
-    ["punalada"] = "backstab",
-    ["hacer_picadillo"] = "slice_and_dice",
-    ["bola_de_fuego"] = "fireball",
-    ["descarga_de_escarcha"] = "frostbolt",
-    ["misiles_arcanos"] = "arcane_missiles",
-    ["nueva_de_escarcha"] = "frost_nova",
-    ["deflagracion_arcana"] = "arcane_explosion",
-    ["ventisca"] = "blizzard",
-    ["fogonazo"] = "flamestrike",
-    ["explosion_de_fuego"] = "fire_blast",
-    ["piroexplosion"] = "pyroblast",
-    ["barrera_de_hielo"] = "ice_barrier",
-    ["polimorfia"] = "polymorph",
-    ["castigo"] = "smite",
-    ["palabra_de_sombras_dolor"] = "shadow_word_pain",
-    ["explosion_mental"] = "mind_blast",
-    ["nueva_sagrada"] = "holy_nova",
-    ["palabra_de_poder_escudo"] = "power_word_shield",
-    ["renovar"] = "renew",
-    ["tortura_mental"] = "mind_flay",
-    ["descarga_de_las_sombras"] = "shadow_bolt",
-    ["corrupcion"] = "corruption",
-    ["inmolar"] = "immolate",
-    ["maldicion_de_agonia"] = "curse_of_agony",
-    ["lluvia_de_fuego"] = "rain_of_fire",
-    ["llamas_infernales"] = "hellfire",
-    ["espiral_de_la_muerte"] = "death_coil",
-    ["drenar_vida"] = "drain_life",
-    ["colera"] = "wrath",
-    ["fuego_lunar"] = "moonfire",
-    ["fuego_estelar"] = "starfire",
-    ["huracan"] = "hurricane",
-    ["flagelo"] = "swipe",
-    ["espinas"] = "thorns",
-    ["rejuvenecimiento"] = "rejuvenation",
-    ["recrecimiento"] = "regrowth",
+-- A necklace the hero no longer wears can still have a line in the meter.
+local NECKLACE_WORDS = { "amulet", "pendant", "necklace" }
+local NECKLACE_ICON = "INV_Jewelry_Necklace_07"
 
-    -- German (deDE)
-    ["spalten"] = "cleave",
-    ["wirbelwind"] = "whirlwind",
-    ["donnerknall"] = "thunder_clap",
-    ["toedlicher_stoss"] = "mortal_strike",
-    ["hinrichten"] = "execute",
-    ["demoralisierender_ruf"] = "demoralizing_shout",
-    ["schlachtruf"] = "battle_shout",
-    ["blutdurst"] = "bloodthirst",
-    ["verwunden"] = "rend",
-    ["schildschlag"] = "shield_slam",
-    ["blutrausch"] = "bloodrage",
-    ["sturmangriff"] = "charge",
-    ["toben"] = "rampage",
-    ["schlaghagel"] = "flurry",
-    ["weitreichende_stoesse"] = "sweeping_strikes",
-    ["ueberwaeltigen"] = "overpower",
-    ["zerschmettern"] = "slam",
-    ["kniesehne"] = "hamstring",
-    ["schildwall"] = "shield_wall",
-    ["tollkuehnheit"] = "recklessness",
-    ["tiefe_wunden"] = "deep_wounds",
-    ["klingensturm"] = "bladestorm",
-    ["heldenhafter_stoss"] = "heroic_strike",
-    ["ruestung_zerreissen"] = "sunder_armor",
-    ["erschuetternder_schlag"] = "concussion_blow",
-    ["weihe"] = "consecration",
-    ["automatischer_schuss"] = "auto_shot",
-    ["finsterer_stoss"] = "sinister_strike",
-    ["ausweiden"] = "eviscerate",
-    ["feuerball"] = "fireball",
-    ["frostblitz"] = "frostbolt",
-    ["schattenblitz"] = "shadow_bolt",
-    ["verderbnis"] = "corruption",
-    ["zorn"] = "wrath",
-    ["mondfeuer"] = "moonfire",
-}
-B.LOCALIZED_SPELL_MAP = LOCALIZED_SPELL_MAP
-
-local scannedSpellbook = {}
-local scannedTalents = {}
-local lastSpellScan = 0
-
-local function ScanClientSpells()
-    local now = (type(GetTime) == "function" and GetTime()) or 0
-    if now - lastSpellScan < 2 and lastSpellScan > 0 then return end
-    lastSpellScan = now
-
-    if type(GetSpellName) == "function" and type(GetSpellTexture) == "function" then
-        local book = BOOKTYPE_SPELL or "spell"
-        local i = 1
-        while true do
-            local name = GetSpellName(i, book)
-            if not name then break end
-            local tex = GetSpellTexture(i, book)
-            if tex and tex ~= "" then
-                scannedSpellbook[name] = tex
-                local norm = CoreNormalize(name)
-                if norm ~= "" then scannedSpellbook[norm] = tex end
-            end
-            i = i + 1
+local function NecklaceIcon(key)
+    for i = 1, table.getn(NECKLACE_WORDS) do
+        if string.find("_" .. key .. "_", "_" .. NECKLACE_WORDS[i] .. "_", 1, true) then
+            return ICON_DIR .. NECKLACE_ICON
         end
     end
+    return nil
+end
 
-    if type(GetNumTalentTabs) == "function" and type(GetNumTalents) == "function" and type(GetTalentInfo) == "function" then
-        local numTabs = GetNumTalentTabs() or 0
-        for tab = 1, numTabs do
-            local numTalents = GetNumTalents(tab) or 0
-            for t = 1, numTalents do
-                local tName, tTex = GetTalentInfo(tab, t)
-                if tName and tTex and tTex ~= "" then
-                    scannedTalents[tName] = tTex
-                    local norm = CoreNormalize(tName)
-                    if norm ~= "" then scannedTalents[norm] = tTex end
-                end
+-- Lower-case name -> texture. Entries stay after an item is gone: the art of
+-- a name does not change, and the meter may still list it.
+local itemArt, itemScanAt = {}, nil
+local bookArt, bookScanAt = {}, nil
+
+local function IconPath(file)
+    if type(file) ~= "string" or file == "" then return nil end
+    if string.find(file, "\\", 1, true) then return file end
+    return ICON_DIR .. file
+end
+
+local function Remember(art, name, texture)
+    local path = IconPath(texture)
+    if path and type(name) == "string" and name ~= "" then
+        art[string.lower(name)] = path
+    end
+end
+
+local function RememberItem(link, texture)
+    if type(link) ~= "string" then return end
+    local _, _, name = string.find(link, "%[(.-)%]")
+    Remember(itemArt, name, texture)
+end
+
+local function ScanItems()
+    local now = GetTime()
+    if itemScanAt and now - itemScanAt < ITEM_SCAN_GAP then return end
+    itemScanAt = now
+    if type(GetInventoryItemLink) == "function" and type(GetInventoryItemTexture) == "function" then
+        for slot = 1, 19 do
+            RememberItem(GetInventoryItemLink("player", slot), GetInventoryItemTexture("player", slot))
+        end
+    end
+    if type(GetContainerNumSlots) == "function" and type(GetContainerItemLink) == "function"
+        and type(GetContainerItemInfo) == "function" then
+        for bag = 0, 4 do
+            for slot = 1, GetContainerNumSlots(bag) or 0 do
+                local texture = GetContainerItemInfo(bag, slot)
+                if texture then RememberItem(GetContainerItemLink(bag, slot), texture) end
             end
         end
     end
 end
 
-local PROC_CAST = {
-    ["Pyroclasm"] = { "Blast Wave" },
-    ["Hot Streak"] = { "Pyroblast" },
-    ["Arcane Concentration"] = { "Arcane Explosion" },
-    ["Shadowy Apparitions"] = { "Mind Blast" },
-    ["Maelstrom Weapon"] = { "Chain Lightning" },
-    ["Lightning Overload"] = { "Lightning Bolt", "Chain Lightning" },
-    ["Windfury"] = { "Lightning Bolt", "Earth Shock", "Frost Shock" },
-    ["Elemental Mastery"] = { "Chain Lightning" },
-    ["Rampage"] = { "Whirlwind" },
-    ["Flurry"] = { "Whirlwind", "Bloodthirst" },
-    ["Bladestorm"] = { "Whirlwind" },
-    ["Last Stand"] = { "Shield Slam" },
-    ["Shockwave"] = { "Shield Slam" },
-    ["Daybreak"] = { "Holy Wrath" },
-    ["Hallowed Ground"] = { "Consecration" },
-    ["Divine Intervention"] = { "Consecration" },
-    ["The Art of War"] = { "Exorcism" },
-    ["Frenzy"] = { "Multi-Shot" },
-    ["Rapid Fire"] = { "Aimed Shot" },
-    ["Counterattack"] = { "Explosive Trap" },
-    ["Explosive Ammunition"] = { "Auto Shot", "Multi-Shot" },
-    ["Mutilate"] = { "Sinister Strike", "Backstab" },
-    ["Riposte"] = { "Ghostly Strike" },
-    ["Killing Spree"] = { "Sinister Strike" },
-    ["Blade Flurry"] = { "Sinister Strike", "Eviscerate" },
-    ["Preparation"] = { "Gouge" },
-    ["Shadow Dance"] = { "Backstab", "Eviscerate" },
-    ["Chastise"] = { "Holy Nova" },
-    ["Nightfall"] = { "Shadow Bolt" },
-    ["Shadow Cleave"] = { "Shadow Bolt" },
-    ["Conflagrate"] = { "Shadow Bolt", "Searing Pain" },
-    ["Splitting Ice"] = { "Frostbolt" },
-    ["Omen of Clarity"] = { "Starfire" },
-    ["Starfall"] = { "Starfire" },
-    ["Leader of the Pack"] = { "Swipe" },
-    ["Nature's Grasp"] = { "Entangling Roots" },
-    ["Sweeping Strikes"] = { "Cleave", "Mortal Strike", "Execute" },
-}
-
-local carriedItemIcons = {}
-local lastCarriedScan = 0
-
-local function ScanCarriedItems()
-    local now = (type(GetTime) == "function" and GetTime()) or 0
-    if now - lastCarriedScan < 1 and lastCarriedScan > 0 then return end
-    lastCarriedScan = now
-
-    if type(GetInventoryItemLink) == "function" and type(GetInventoryItemTexture) == "function" then
-        for slot = 1, 19 do
-            local link = GetInventoryItemLink("player", slot)
-            local tex = GetInventoryItemTexture("player", slot)
-            if link and tex and tex ~= "" then
-                local _, _, name = string.find(link, "%[(.+)%]")
-                if name then
-                    carriedItemIcons[name] = tex
-                    local norm = CoreNormalize(name)
-                    if norm ~= "" then carriedItemIcons[norm] = tex end
-                end
+local function ScanBook()
+    local now = GetTime()
+    if bookScanAt and now - bookScanAt < BOOK_SCAN_GAP then return end
+    bookScanAt = now
+    -- Talents first: a spell of the same name overwrites them.
+    if type(GetNumTalentTabs) == "function" and type(GetNumTalents) == "function"
+        and type(GetTalentInfo) == "function" then
+        for tab = 1, GetNumTalentTabs() or 0 do
+            for i = 1, GetNumTalents(tab) or 0 do
+                local name, texture = GetTalentInfo(tab, i)
+                Remember(bookArt, name, texture)
             end
         end
     end
-    if type(GetContainerNumSlots) == "function" and type(GetContainerItemLink) == "function" and type(GetContainerItemInfo) == "function" then
-        for bag = 0, 4 do
-            local numSlots = GetContainerNumSlots(bag) or 0
-            for slot = 1, numSlots do
-                local link = GetContainerItemLink(bag, slot)
-                local tex = GetContainerItemInfo(bag, slot)
-                if link and tex and tex ~= "" then
-                    local _, _, name = string.find(link, "%[(.+)%]")
-                    if name then
-                        carriedItemIcons[name] = tex
-                        local norm = CoreNormalize(name)
-                        if norm ~= "" then carriedItemIcons[norm] = tex end
-                    end
-                end
+    if type(GetNumSpellTabs) == "function" and type(GetSpellTabInfo) == "function"
+        and type(GetSpellName) == "function" and type(GetSpellTexture) == "function" then
+        local book = BOOKTYPE_SPELL or "spell"
+        for tab = 1, GetNumSpellTabs() or 0 do
+            local _, _, offset, count = GetSpellTabInfo(tab)
+            offset = offset or 0
+            for i = offset + 1, offset + (count or 0) do
+                Remember(bookArt, GetSpellName(i, book), GetSpellTexture(i, book))
             end
         end
     end
@@ -1037,133 +579,183 @@ function B:SpellIconPath(name)
     return nil
 end
 
+-- What is known about a text is worked out once and kept in `lookups`: its
+-- normalized forms and every answer that rests on generated data only. The
+-- data files load after this one, so a changed table starts everything over.
+local lookups, lookupCount = {}, 0
+local gameIconsLower
+local seenIcons, seenSpells, seenAbilities
+
+local function DropStaleLookups()
+    if seenIcons == B.GAME_ICONS and seenSpells == B.SPELL_ICON_INDEX and seenAbilities == B.ABILITY_NAMES then
+        return
+    end
+    seenIcons, seenSpells, seenAbilities = B.GAME_ICONS, B.SPELL_ICON_INDEX, B.ABILITY_NAMES
+    gameIconsLower = nil
+    lookups, lookupCount = {}, 0
+end
+
+local function LowerGameIcons()
+    if not gameIconsLower then
+        gameIconsLower = {}
+        local source = {}
+        for name, file in pairs(B.GAME_ICONS) do
+            local low = string.lower(name)
+            -- Two spellings of one name: a fixed winner, whatever pairs does.
+            if not source[low] or name < source[low] then
+                source[low] = name
+                gameIconsLower[low] = file
+            end
+        end
+    end
+    return gameIconsLower
+end
+
+local function GameIcon(name, key)
+    local icons = B.GAME_ICONS
+    if not name or type(icons) ~= "table" then return nil end
+    return IconPath(icons[name] or icons[key] or LowerGameIcons()[string.lower(name)])
+end
+
+local function EnglishName(text, base, key)
+    local english
+    if type(B.EnglishAbilityName) == "function" then
+        english = B:EnglishAbilityName(text) or B:EnglishAbilityName(base)
+    end
+    if not english and type(B.ABILITY_NAMES) == "table" then
+        local row = B.ABILITY_NAMES[key]
+        english = row and row[1]
+    end
+    return english
+end
+
+local function Trim(s)
+    s = string.gsub(s, "^%s+", "")
+    s = string.gsub(s, "%s+$", "")
+    return s
+end
+
+local function Describe(raw)
+    local look = lookups[raw]
+    if look then return look end
+    if lookupCount >= MAX_LOOKUPS then
+        lookups, lookupCount = {}, 0
+    end
+
+    local text = Trim(tostring(raw))
+    -- "Name (Rank 3)" -> "Name", in any script.
+    local base = string.gsub(text, "%s*%([^%(%)]*%)$", "")
+    if base == "" then base = text end
+    local key = CoreNormalize(base)
+    look = { raw = raw, text = text, base = base, key = key, low = string.lower(text), baseLow = string.lower(base) }
+
+    look.weapon = WEAPON_WORDS[key]
+    if text ~= "" and not look.weapon then
+        local english = EnglishName(text, base, key)
+        look.fixed = GameIcon(text, key) or GameIcon(base, key)
+            or (english and GameIcon(english, CoreNormalize(english)))
+            or B:SpellIconPath(text) or B:SpellIconPath(base) or B:SpellIconPath(english)
+            or IconPath(EXTRA_ICONS[key])
+        look.englishLow = english and string.lower(english)
+        local colon = string.find(text, ":", 1, true)
+        if colon then
+            look.before = Trim(string.sub(text, 1, colon - 1))
+            look.after = Trim(string.sub(text, colon + 1))
+        end
+    end
+    lookups[raw] = look
+    lookupCount = lookupCount + 1
+    return look
+end
+
+local function FromArt(art, look)
+    return art[look.low] or art[look.baseLow] or (look.englishLow and art[look.englishLow])
+end
+
+local function ItemInfoIcon(query)
+    local _, _, _, _, _, _, _, _, ninth, tenth = GetItemInfo(query)
+    if type(tenth) == "string" then return IconPath(tenth) end
+    -- With ten values the ninth is the equip slot, not a texture.
+    if type(ninth) == "string" and not string.find(ninth, "^INVTYPE_") then return IconPath(ninth) end
+    return nil
+end
+
+local function WeaponIcon(weapon)
+    local texture
+    if type(GetInventoryItemTexture) == "function" then
+        texture = GetInventoryItemTexture("player", weapon.slot)
+    end
+    return IconPath(texture) or weapon.bare
+end
+
+-- Everything but the prefix guess. `look.found` spares the bag and spellbook
+-- scans for a text that a later source already answers.
+local function FindIcon(look, depth)
+    if look.weapon then return WeaponIcon(look.weapon) end
+    if look.fixed then return look.fixed end
+    if look.text == "" then return nil end
+
+    local icon = FromArt(itemArt, look)
+    if not icon and not look.found then
+        ScanItems()
+        icon = FromArt(itemArt, look)
+    end
+    if not icon and type(GetItemInfo) == "function" then
+        icon = ItemInfoIcon(look.raw)
+        if not icon and look.base ~= look.raw and type(look.raw) == "string" then
+            icon = ItemInfoIcon(look.base)
+        end
+    end
+    if not icon and look.after and depth < MAX_COLON_DEPTH then
+        icon = FindIcon(Describe(look.after), depth + 1) or FindIcon(Describe(look.before), depth + 1)
+    end
+    if not icon then
+        icon = FromArt(bookArt, look)
+        if not icon and not look.found then
+            ScanBook()
+            icon = FromArt(bookArt, look)
+        end
+    end
+    look.found = icon ~= nil
+    return icon
+end
+
+-- A shortened key counts only when every name it could stand for has the same
+-- icon, which also makes the answer independent of the table order.
+local function PrefixIcon(key)
+    local len = string.len(key)
+    if len < SHORTEST_PREFIX or not string.find(key, "%D") or type(B.GAME_ICONS) ~= "table" then return nil end
+    local spaced = string.gsub(key, "_", " ")
+    local only
+    for name, file in pairs(LowerGameIcons()) do
+        local head = string.sub(name, 1, len)
+        if head == key or head == spaced then
+            if only and only ~= file then return nil end
+            only = file
+        end
+    end
+    return IconPath(only)
+end
+
+local function GuessIcon(look, depth)
+    if look.guess == nil then
+        look.guess = PrefixIcon(look.key) or false
+    end
+    if look.guess then return look.guess end
+    if look.after and depth < MAX_COLON_DEPTH then
+        return GuessIcon(Describe(look.after), depth + 1) or GuessIcon(Describe(look.before), depth + 1)
+    end
+    return nil
+end
+
+-- Texture path for an ability, talent, relic, summon or item, given as key,
+-- id or name in any game language. Never nil.
 function B:GetAbilityIcon(nameOrId)
-    if not nameOrId or nameOrId == "" then
-        return "Interface\\Icons\\INV_Misc_QuestionMark"
-    end
-
-    local norm = CoreNormalize(nameOrId)
-
-    -- Dynamic weapon icon for Melee / Weapon swings
-    if norm == "melee" or norm == "attack" or norm == "auto_attack" or norm == "autoattack" or norm == "swing" or norm == "physical" or norm == "hero_melee" or norm == "cuerpo_a_cuerpo" or norm == "nahkampf" then
-        if type(GetInventoryItemTexture) == "function" then
-            local wTex = GetInventoryItemTexture("player", 16)
-            if wTex and wTex ~= "" then return wTex end
-        end
-        return "Interface\\Icons\\INV_Sword_04"
-    end
-
-    -- Dynamic weapon icon for Ranged / Auto Shot
-    if norm == "shoot" or norm == "auto_shot" or norm == "autoshot" or norm == "ranged" or norm == "bow" or norm == "disparo_automatico" or norm == "automatischer_schuss" then
-        if type(GetInventoryItemTexture) == "function" then
-            local rTex = GetInventoryItemTexture("player", 18)
-            if rTex and rTex ~= "" then return rTex end
-        end
-        return "Interface\\Icons\\INV_Weapon_Bow_07"
-    end
-
-    -- Dynamic weapon icon for Wand
-    if norm == "wand" or norm == "shoot_wand" then
-        if type(GetInventoryItemTexture) == "function" then
-            local wandTex = GetInventoryItemTexture("player", 18)
-            if wandTex and wandTex ~= "" then return wandTex end
-        end
-        return "Interface\\Icons\\INV_Wand_01"
-    end
-
-    -- 1. Direct dictionary match
-    if MASTER_ABILITY_ICONS[nameOrId] then return MASTER_ABILITY_ICONS[nameOrId] end
-    if MASTER_ABILITY_ICONS[norm] then return MASTER_ABILITY_ICONS[norm] end
-
-    -- 1b. Extra AZS Cards, Pets, Procs & Summons dictionary
-    if EXTRA_ABILITY_ICONS[nameOrId] then return EXTRA_ABILITY_ICONS[nameOrId] end
-    if EXTRA_ABILITY_ICONS[norm] then return EXTRA_ABILITY_ICONS[norm] end
-
-    -- 1c. Carried / Equipped Items Scan
-    ScanCarriedItems()
-    if carriedItemIcons[nameOrId] then return carriedItemIcons[nameOrId] end
-    if carriedItemIcons[norm] then return carriedItemIcons[norm] end
-
-    -- 1d. Live Item Database Query (resolves any item by name or link in WoW database)
-    if type(GetItemInfo) == "function" then
-        local _, _, _, _, _, _, _, _, i9, i10 = GetItemInfo(nameOrId)
-        local itemTex = i10 or i9
-        if itemTex and itemTex ~= "" then
-            return itemTex
-        end
-        if norm ~= nameOrId then
-            local _, _, _, _, _, _, _, _, n9, n10 = GetItemInfo(norm)
-            local nTex = n10 or n9
-            if nTex and nTex ~= "" then
-                return nTex
-            end
-        end
-    end
-
-    -- 1e. Spell icon table generated from the client's Spell.dbc (SpellIcons.lua).
-    --     Names the game shows in another language go through their English name.
-    local dbIcon = self:SpellIconPath(nameOrId) or self:SpellIconPath(norm)
-    if not dbIcon and type(self.EnglishAbilityName) == "function" then
-        local english = self:EnglishAbilityName(nameOrId)
-        if english then dbIcon = self:SpellIconPath(english) end
-    end
-    if dbIcon then
-        return dbIcon
-    end
-
-    -- 1f. Compound spell names (e.g. "Pendant of the Plague: Moonfire")
-    local _, _, left, right = string.find(nameOrId, "^(.-): (.+)$")
-    if left and right and left ~= "" and right ~= "" then
-        local spellTex = self:GetAbilityIcon(right)
-        if spellTex and not string.find(spellTex, "QuestionMark", 1, true) then
-            return spellTex
-        end
-        local itemTex = self:GetAbilityIcon(left)
-        if itemTex and not string.find(itemTex, "QuestionMark", 1, true) then
-            return itemTex
-        end
-    end
-
-    -- 1g. Proc to Cast ability lookup (e.g. Hot Streak -> Pyroblast)
-    local pTargets = PROC_CAST[nameOrId] or PROC_CAST[norm]
-    if pTargets then
-        local nTargets = table.getn(pTargets)
-        for tIdx = 1, nTargets do
-            local cand = pTargets[tIdx]
-            if cand and cand ~= nameOrId then
-                local candTex = self:GetAbilityIcon(cand)
-                if candTex and not string.find(candTex, "QuestionMark", 1, true) then
-                    return candTex
-                end
-            end
-        end
-    end
-
-    -- 2. Localized spell translation (Spanish / German)
-    local canon = LOCALIZED_SPELL_MAP[norm] or LOCALIZED_SPELL_MAP[nameOrId]
-    if canon and MASTER_ABILITY_ICONS[canon] then
-        return MASTER_ABILITY_ICONS[canon]
-    end
-
-    -- 3. Live Client Spellbook & Talents scan
-    ScanClientSpells()
-    if scannedSpellbook[nameOrId] then return scannedSpellbook[nameOrId] end
-    if scannedSpellbook[norm] then return scannedSpellbook[norm] end
-    if scannedTalents[nameOrId] then return scannedTalents[nameOrId] end
-    if scannedTalents[norm] then return scannedTalents[norm] end
-
-    -- 4. Prefix match in master dictionary (safe string.sub without pattern metacharacter hazards)
-    if string.len(norm) >= 4 then
-        local lenNorm = string.len(norm)
-        for k, v in pairs(MASTER_ABILITY_ICONS) do
-            local lenK = string.len(k)
-            if (lenK >= lenNorm and string.sub(k, 1, lenNorm) == norm) or (lenNorm >= lenK and string.sub(norm, 1, lenK) == k) then
-                return v
-            end
-        end
-    end
-
-    return "Interface\\Icons\\INV_Misc_QuestionMark"
+    local kind = type(nameOrId)
+    if kind ~= "string" and kind ~= "number" then return UNKNOWN_ICON end
+    DropStaleLookups()
+    local look = Describe(nameOrId)
+    return FindIcon(look, 1) or GuessIcon(look, 1) or NecklaceIcon(look.key) or UNKNOWN_ICON
 end
 
 -------------------------------------------------------------------------------

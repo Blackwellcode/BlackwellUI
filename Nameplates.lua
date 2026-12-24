@@ -1,14 +1,14 @@
 -------------------------------------------------------------------------------
 --  BlackwellUI for Azeroth Survivors  -  Nameplates.lua
 --  Copyright (c) 2026 Blackwell Code. All rights reserved. See LICENSE.
---  Cyberpunk-styled Nameplates in the manner of Plater / SurvivorPlates.
---  Features:
---    - Unit kind sizing: Normal (100x9), Elite (130x11), Guardian (150x12), Boss (170x14)
---    - 30% Execute Range marker line; bar turns gold when <= 30% HP
---    - Reaction & Kind colors: Bosses (Purple), Guardians (Cyan), Elites (Amber), Normal (Neon Red)
---    - Target frame highlight (1px accent border, accent outline in the round
---      style) and Target Debuffs (up to 6 with stacks)
---    - Round style: rounded health bar drawn over the (invisible) stock fill
+--  Restyles the game's nameplates in place.
+--    * Tells bosses, guardians and elites from normal mobs (skull, target,
+--      live unit list, boss schedule, known names) and gives each kind its
+--      own plate size; colours come from B:KindColor or the unit's reaction.
+--    * Marks the execute threshold on the bar and recolours the bar below it.
+--    * Outlines the target's plate and lists its debuffs with stack counts.
+--    * Health as value, percent or both; level and name can be hidden.
+--    * Round style draws its own bar and makes the stock fill invisible.
 --  Lua 5.0 / WoW 1.12.1: no '#', no '%', no string methods.
 -------------------------------------------------------------------------------
 
@@ -21,7 +21,7 @@ mod.hint = "Coloured by reaction and unit kind. Show or hide them with V."
 mod.noLook = true
 
 local EXECUTE_RANGE = 0.30
-local EXECUTE_COLOR = { 1.00, 0.86, 0.25 }
+local EXECUTE_COLOR = { 1.00, 0.80, 0.10 }
 local PLATE_DEBUFFS = 6
 local DEBUFF_SIZE = 15
 
@@ -60,188 +60,129 @@ end
 -- Bumped by ApplyOptions: plates re-run their sizing on the next update.
 local optVersion = 1
 
-local KINDS = {
-    normal   = { width = 100, height = 9,  nameSize = 9,  color = { 0.84, 0.20, 0.20 } },
-    elite    = { width = 130, height = 11, nameSize = 11, color = { 1.00, 0.65, 0.12 } },
-    guardian = { width = 150, height = 12, nameSize = 12, color = { 0.20, 0.75, 0.95 } },
-    boss     = { width = 170, height = 14, nameSize = 13, color = { 0.72, 0.32, 1.00 } },
-}
+-- Plate size per unit kind. "normal" is the base the size options start from;
+-- each higher rank adds one step, so rank is readable from size alone.
+local KIND_RANK = { elite = 1, guardian = 2, boss = 3 }
+local KINDS = { normal = { width = 100, height = 9, nameSize = 9 } }
+for kind, rank in pairs(KIND_RANK) do
+    KINDS[kind] = {
+        width = KINDS.normal.width + 24 * rank,
+        height = KINDS.normal.height + 2 * rank,
+        nameSize = KINDS.normal.nameSize + rank,
+    }
+end
 
--------------------------------------------------------------------------------
---  Azeroth Survivors Boss & Rare Dictionaries (Static Fallbacks)
--------------------------------------------------------------------------------
-local BOSS_NAMES = {
-    -- Elwynn Forest
-    ["Hogger"] = true, ["Mother Fang"] = true, ["Rhahk'Zor"] = true, ["Mr. Smite"] = true, ["Edwin VanCleef"] = true,
-    -- Duskwood
-    ["Morbent's Herald"] = true, ["Naraxis"] = true, ["Mor'Ladim"] = true, ["Stitches"] = true,
-    ["Lupos"] = true, ["Eliza"] = true, ["Stalvan Mistmantle"] = true, ["Morbent Fel"] = true,
-    -- Warsong Gulch
-    ["Doomguard Commander"] = true, ["Mannoroth's Herald"] = true, ["Varimathras"] = true, ["Lord Hel'nurath"] = true, ["Lord Kazzak"] = true,
-    -- Arathi Basin
-    ["Patchwerk"] = true, ["Lord Blackwood"] = true, ["Baron Rivendare"] = true, ["Anub'Rekhan"] = true, ["Kel'Thuzad"] = true,
-    -- Feralas
-    ["Zevrim Thornhoof"] = true, ["Alzzin the Wildshaper"] = true, ["Tendris Warpwood"] = true, ["Immol'thar"] = true, ["King Gordok"] = true,
-    -- Gurubashi Arena
-    ["High Priestess Jeklik"] = true, ["High Priest Venoxis"] = true, ["Bloodlord Mandokir"] = true, ["Jin'do the Hexxer"] = true, ["Hakkar the Soulflayer"] = true,
-    -- Alterac Valley
-    ["Korrak the Bloodrager"] = true, ["Ivus the Forest Lord"] = true, ["Lokholar the Ice Lord"] = true, ["Glacius the Frozen Titan"] = true, ["Azuregos"] = true,
-    -- Blackrock Mountain
-    ["General Angerforge"] = true, ["Warchief Rend Blackhand"] = true, ["Emperor Dagran Thaurissan"] = true, ["Majordomo Executus"] = true, ["Nefarian"] = true,
-    -- Gates of Ahn'Qiraj
-    ["Kurinnaxx"] = true, ["General Rajaxx"] = true, ["Princess Huhuran"] = true, ["Ossirian the Unscarred"] = true, ["C'Thun"] = true,
-}
+-- The game's words for a unit -> our kinds, and the strongest one wins.
+local ENGINE_KIND = { boss = "boss", final = "boss", guardian = "guardian", elite = "elite" }
+local CLASSIFICATION_KIND = { worldboss = "boss", elite = "elite", rareelite = "elite", rare = "elite" }
 
-local RARE_NAMES = {
-    -- Elwynn
-    ["Kobold Taskmaster"] = true, ["Gruff Swiftbite"] = true, ["Bellygrub"] = true,
-    -- Duskwood
-    ["Nightbane Worgen Alpha"] = true, ["Carrion Recluse"] = true, ["Flesh Eating Abomination"] = true,
-    ["Rotting Ghoul"] = true, ["Shrine Warden"] = true, ["Skeletal Fiend"] = true,
-    -- Warsong
-    ["Felguard Elite"] = true, ["Infernal"] = true, ["Doomguard"] = true,
-    -- Arathi
-    ["Crypt Fiend"] = true, ["Bone Golem"] = true, ["Death Knight Captain"] = true,
-    -- Feralas
-    ["Gordunni Brute"] = true, ["Warpwood Treant"] = true, ["Ironbark Protector"] = true,
-    -- Gurubashi
-    ["Gurubashi Berserker"] = true, ["Zulian Crocolisk"] = true, ["Gurubashi Champion"] = true,
-    -- Alterac
-    ["Alterac Yeti Lord"] = true, ["Mountain Giant"] = true, ["Winterax Warlord"] = true,
-    -- Blackrock
-    ["Core Hound"] = true, ["Black Drake"] = true, ["Molten Giant"] = true,
-    -- Ahn'Qiraj
-    ["Qiraji Champion"] = true, ["Anubisath Sentinel"] = true, ["Obsidian Destroyer"] = true,
-}
-
--------------------------------------------------------------------------------
---  Dynamic AZS Unit Telemetry Cache
--------------------------------------------------------------------------------
+-- Name -> kind, gathered over the run from what the game reports. Names stay
+-- until the next run: a unit can leave the report while its plate is visible.
 local liveKinds = {}
-local lastUnitsUpdated = nil
-local lastScheduleUpdated = nil
+-- false = never read, so the first look always reads, even without a stamp.
+local unitsStamp, scheduleStamp = false, false
 
+local function NoteKind(name, kind)
+    if type(name) ~= "string" or name == "" or not kind then return end
+    local known = liveKinds[name]
+    if not known or KIND_RANK[kind] > KIND_RANK[known] then
+        liveKinds[name] = kind
+    end
+end
+
+-- pairs, not a counted loop: the lists may have holes.
 local function RefreshLiveKinds()
-    if AZS_UNITS and AZS_UNITS_UPDATED ~= lastUnitsUpdated then
-        lastUnitsUpdated = AZS_UNITS_UPDATED
-        local n = table.getn(AZS_UNITS)
-        for i = 1, n do
-            local u = AZS_UNITS[i]
-            if type(u) == "table" then
-                local uName = u.name or u[3]
-                local uKind = u.kind or u[1]
-                if uName and uName ~= "" and uKind then
-                    if uKind == "boss" or uKind == "final" then
-                        liveKinds[uName] = "boss"
-                    elseif uKind == "guardian" then
-                        liveKinds[uName] = "guardian"
-                    elseif uKind == "elite" then
-                        liveKinds[uName] = "elite"
-                    end
+    if unitsStamp ~= AZS_UNITS_UPDATED then
+        unitsStamp = AZS_UNITS_UPDATED
+        if type(AZS_UNITS) == "table" then
+            for _, unit in pairs(AZS_UNITS) do
+                if type(unit) == "table" then
+                    local word = unit.kind or unit[1]
+                    NoteKind(unit.name or unit[3], word and ENGINE_KIND[word])
                 end
             end
         end
     end
+    if scheduleStamp ~= AZS_SCHEDULE_UPDATED then
+        scheduleStamp = AZS_SCHEDULE_UPDATED
+        if type(AZS_SCHEDULE) == "table" then
+            for _, spawn in pairs(AZS_SCHEDULE) do
+                if type(spawn) == "table" then
+                    NoteKind(spawn.name or spawn[3], "boss")
+                end
+            end
+        end
+    end
+end
 
-    if AZS_SCHEDULE and AZS_SCHEDULE_UPDATED ~= lastScheduleUpdated then
-        lastScheduleUpdated = AZS_SCHEDULE_UPDATED
-        local n = table.getn(AZS_SCHEDULE)
-        for i = 1, n do
-            local b = AZS_SCHEDULE[i]
-            if type(b) == "table" then
-                local bName = b.name or b[3]
-                if bName and bName ~= "" then
-                    liveKinds[bName] = "boss"
-                end
-            end
-        end
+local function TargetKind()
+    local kind
+    if type(AZS_UnitKind) == "function" then
+        local word = AZS_UnitKind("target")
+        kind = word and ENGINE_KIND[word]
     end
+    if not kind and type(UnitClassification) == "function" then
+        local class = UnitClassification("target")
+        kind = class and CLASSIFICATION_KIND[class]
+    end
+    return kind
 end
 
 local function GetUnitKind(plate, nameStr)
+    if plate.skullIcon and plate.skullIcon:IsShown() then return "boss" end
+    if not nameStr or nameStr == "" then return "normal" end
+    if UnitExists("target") and UnitName("target") == nameStr then
+        local kind = TargetKind()
+        if kind then return kind end
+    end
     RefreshLiveKinds()
-
-    -- 1. Skull Icon (Level -1 / Boss ?? in WoW 1.12)
-    if plate.skullIcon and plate.skullIcon:IsShown() then
-        return "boss"
-    end
-
-    -- 2. Check target classification if plate matches current target
-    if UnitExists("target") and nameStr and nameStr == UnitName("target") then
-        if AZS_UnitKind then
-            local k = AZS_UnitKind("target")
-            if k == "boss" or k == "final" then
-                return "boss"
-            elseif k == "guardian" then
-                return "guardian"
-            elseif k == "elite" then
-                return "elite"
-            end
-        end
-        local c = UnitClassification("target")
-        if c == "worldboss" then
-            return "boss"
-        elseif c == "elite" or c == "rareelite" or c == "rare" then
-            return "elite"
-        end
-    end
-
-    -- 3. Check name against dynamic and static databases
-    if nameStr and nameStr ~= "" then
-        local lk = liveKinds[nameStr]
-        if lk == "boss" then
-            return "boss"
-        elseif lk == "guardian" then
-            return "guardian"
-        elseif lk == "elite" or lk == "rare" then
-            return "elite"
-        elseif BOSS_NAMES[nameStr] then
-            return "boss"
-        elseif RARE_NAMES[nameStr] then
-            return "elite"
-        end
-    end
-
+    if liveKinds[nameStr] then return liveKinds[nameStr] end
+    if B.BOSS_NAMES and B.BOSS_NAMES[nameStr] then return "boss" end
+    if B.ELITE_NAMES and B.ELITE_NAMES[nameStr] then return "elite" end
     return "normal"
 end
 
-local function UpdatePlateDebuffs(plate, isTarget, lift)
-    local debuffs = plate.debuffs
-    if not debuffs then return end
+local DEBUFF_GAP = 2
 
-    if not isTarget or not Opt("showDebuffs", true) then
-        for i = 1, PLATE_DEBUFFS do
-            if debuffs[i] then debuffs[i]:Hide() end
+-- Each icon remembers what it shows (bui* fields): this runs for every plate
+-- on every scan, and layout calls are the expensive part.
+local function UpdatePlateDebuffs(plate, isTarget, lift)
+    local icons = plate.debuffs
+    if not icons then return end
+
+    local shown = 0
+    if isTarget and Opt("showDebuffs", true) then
+        local size = Opt("debuffSize", DEBUFF_SIZE)
+        local limit = math.min(Opt("maxDebuffs", PLATE_DEBUFFS), PLATE_DEBUFFS)
+        while shown < limit do
+            local texture, count = UnitDebuff("target", shown + 1)
+            local slot = texture and icons[shown + 1]
+            if not slot then break end
+            if slot.buiSize ~= size or slot.buiLift ~= lift then
+                slot.buiSize = size
+                slot.buiLift = lift
+                slot:SetWidth(size)
+                slot:SetHeight(size)
+                slot:ClearAllPoints()
+                slot:SetPoint("BOTTOMLEFT", plate.healthBar, "TOPLEFT", shown * (size + DEBUFF_GAP), lift)
+            end
+            if slot.buiTexture ~= texture then
+                slot.buiTexture = texture
+                slot.icon:SetTexture(texture)
+            end
+            local stacks = tonumber(count) or 0
+            if slot.buiStacks ~= stacks then
+                slot.buiStacks = stacks
+                slot.count:SetText(stacks > 1 and tostring(stacks) or "")
+            end
+            if not slot:IsShown() then slot:Show() end
+            shown = shown + 1
         end
-        return
     end
 
-    local maxShown = math.floor(Opt("maxDebuffs", PLATE_DEBUFFS))
-    local size = Opt("debuffSize", DEBUFF_SIZE)
-    for i = 1, PLATE_DEBUFFS do
-        local df = debuffs[i]
-        local tex, count = nil, nil
-        if i <= maxShown then
-            tex, count = UnitDebuff("target", i)
-        end
-        if tex then
-            if df.buiSize ~= size then
-                df.buiSize = size
-                df:SetWidth(size)
-                df:SetHeight(size)
-            end
-            df:ClearAllPoints()
-            df:SetPoint("BOTTOMLEFT", plate.healthBar, "TOPLEFT", (i - 1) * (size + 2), lift)
-            df.icon:SetTexture(tex)
-            if count and count > 1 then
-                df.count:SetText(tostring(count))
-            else
-                df.count:SetText("")
-            end
-            df:Show()
-        else
-            df:Hide()
-        end
+    for i = shown + 1, PLATE_DEBUFFS do
+        local slot = icons[i]
+        if slot and slot:IsShown() then slot:Hide() end
     end
 end
 
@@ -568,7 +509,6 @@ local function UpdatePlate(plate)
                 healthBar.buiReaction = ClassifyReaction(r, g, b)
             end
             local reaction = healthBar.buiReaction
-            local normal = KINDS.normal.color
             if reaction == "neutral" then
                 PaintBar(plate, 0.95, 0.78, 0.12)
             elseif reaction == "friendly" then
@@ -579,7 +519,7 @@ local function UpdatePlate(plate)
                 local kr, kg, kb = B:KindColor("normal")
                 PaintBar(plate, kr, kg, kb)
             else
-                PaintBar(plate, normal[1], normal[2], normal[3])
+                PaintBar(plate, 0.93, 0.24, 0.18)
             end
         end
     end
@@ -881,6 +821,8 @@ end
 -- Unit kinds are keyed by name; names from the previous run must not leak.
 function mod:OnRunStart()
     for k in pairs(liveKinds) do liveKinds[k] = nil end
+    -- Emptied, so the current lists have to be read again.
+    unitsStamp, scheduleStamp = false, false
 end
 
 B:RegisterModule("nameplates", mod)
