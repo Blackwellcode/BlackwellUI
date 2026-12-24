@@ -56,15 +56,15 @@ B.THEMES = {
 B.THEME_ORDER = { "Blackwell", "Crimson", "Amber", "Emerald", "Violet", "Monolith", "Class Colored", "Custom" }
 
 -- Only power-of-two textures: the 1.12 renderer rejects other sizes.
--- (atrocity.tga is 256x40 and was dropped; InitDB falls back to the default.)
+-- (names from older versions that no longer exist fall back to the default in InitDB.)
 B.BAR_TEXTURES = {
-    ["Melli"]    = "Interface\\AddOns\\BlackwellUI\\media\\textures\\melli.tga",
+    ["Satin"]    = "Interface\\AddOns\\BlackwellUI\\media\\textures\\satin.tga",
     ["Flat"]     = "Interface\\Buttons\\WHITE8X8",
-    ["Pixels"]   = "Interface\\AddOns\\BlackwellUI\\media\\textures\\pixels-fill.tga",
-    ["Gradient"] = "Interface\\AddOns\\BlackwellUI\\media\\textures\\gradient-light.tga",
+    ["Pixels"]   = "Interface\\AddOns\\BlackwellUI\\media\\textures\\grid.tga",
+    ["Gradient"] = "Interface\\AddOns\\BlackwellUI\\media\\textures\\gradient.tga",
     ["Blizzard"] = "Interface\\TargetingFrame\\UI-StatusBar",
 }
-B.BAR_TEXTURE_ORDER = { "Melli", "Flat", "Pixels", "Gradient", "Blizzard" }
+B.BAR_TEXTURE_ORDER = { "Satin", "Flat", "Pixels", "Gradient", "Blizzard" }
 
 -- Bundled fonts are SIL OFL 1.1 (license texts next to them in media/fonts);
 -- Friz Quadrata is the game client's own font and is not shipped.
@@ -154,7 +154,7 @@ local DEFAULTS = {
     theme = "Blackwell",
     customAccent = { r = 0/255, g = 229/255, b = 255/255 },
     backdropAlpha = 0.85,
-    barTexture = "Melli",
+    barTexture = "Satin",
     font = "Barlow",
     fontScaleMod = 0,
     chatFontSize = 12,
@@ -1229,7 +1229,7 @@ function B:GetAccent()
 end
 
 function B:GetBarTexture()
-    return self.BAR_TEXTURES[(self.db and self.db.barTexture) or "Melli"] or self.WHITE
+    return self.BAR_TEXTURES[(self.db and self.db.barTexture) or "Satin"] or self.WHITE
 end
 
 function B:GetFontPath()

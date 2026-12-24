@@ -220,7 +220,7 @@ local function CreateOrGetPin(index)
 
     -- Background glow for flagged lair
     local glow = pin:CreateTexture(nil, "BACKGROUND")
-    glow:SetTexture(ART_PATH .. "PaceGlow.tga")
+    glow:SetTexture(ART_PATH .. "glow.tga")
     glow:SetBlendMode("ADD")
     glow:SetPoint("CENTER", pin, "CENTER", 0, 0)
     glow:Hide()
@@ -229,7 +229,7 @@ local function CreateOrGetPin(index)
     -- Main pin art
     local art = pin:CreateTexture(nil, "ARTWORK")
     art:SetAllPoints(pin)
-    art:SetTexture(ART_PATH .. "PinCache.tga")
+    art:SetTexture(ART_PATH .. "cache.tga")
     pin.art = art
 
     pin:EnableMouse(true)
@@ -355,7 +355,7 @@ function mod:UpdateRadar()
             if east and south then
                 shown = shown + 1
                 local pin = CreateOrGetPin(shown)
-                pin.art:SetTexture(ART_PATH .. "PinCache.tga")
+                pin.art:SetTexture(ART_PATH .. "cache.tga")
                 pin.art:SetVertexColor(cr, cg, cb) -- Cyber Amber / Gold by default
                 pin.glow:Hide()
                 pin.title = L["Cache of Wealth"]
@@ -394,7 +394,7 @@ function mod:UpdateRadar()
             if east and south and wanted then
                 shown = shown + 1
                 local pin = CreateOrGetPin(shown)
-                pin.art:SetTexture(ART_PATH .. "PinLair.tga")
+                pin.art:SetTexture(ART_PATH .. "lair.tga")
 
                 local markName = lair.name or string.format(L["Guardian Lair %s"], tostring(lair.index or i))
                 pin.title = markName

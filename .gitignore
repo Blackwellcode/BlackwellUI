@@ -22,3 +22,4 @@ __pycache__/
 # Release archives and local work folder
 *.zip
 _work/
+tools/forbidden.local.txt

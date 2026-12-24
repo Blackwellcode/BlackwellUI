@@ -8,7 +8,9 @@
 #   5. tools/harness.lua (core: SavedVariables, stock state, ticker, locales)
 #   6. tools/harness_modules.lua (all TOC files, event-driven module paths)
 #   7. /bw commands in README.md and Options.lua match the slash handler
-#   8. release zip contains neither "Pierre" nor "Ellesmere" (case-insensitive)
+#   8. every texture comes from tools/gen_textures.py (no foreign images)
+#   9. release zip builds and contains no word of the untracked local list
+#      tools/forbidden.local.txt (skipped with a message when it is missing)
 # Needs lua/luac (5.4 runs the 5.0 code through polyfills) and python.
 # Usage: bash tools/check.sh
 set -uo pipefail
@@ -125,16 +127,32 @@ print(f"commands ok ({len(help_cmds)} commands matched)")
 PY
 result $?
 
+step "textures"
+python -I tools/gen_textures.py . --check
+result $?
+
 step "release zip"
 ZIP="$WORK/BlackwellUI.zip"
-python -I tools/build_zip.py . "$ZIP" && python -I - "$ZIP" <<'PY'
+WORDS="${BWUI_FORBIDDEN_WORDS:-$ROOT/tools/forbidden.local.txt}"
+python -I tools/build_zip.py . "$ZIP"
+result $?
+if [ ! -f "$WORDS" ]; then
+    echo "SKIPPED: no local word list ($WORDS), zip not searched for names"
+else
+python -I - "$ZIP" "$WORDS" <<'PY'
 import sys, zipfile
-forbidden = (b"pierre", b"ellesmere")
-# Tight exception: "Forme de pierre" in AbilityNames.lua is the French
-# translation of "Stoneform"; "pierre" there means stone, not a personal name.
-allowed_by_file = {
-    "AbilityNames.lua": (b"Forme de pierre",),
-}
+# Local list, one entry per line: "word" or "word|File.lua|allowed phrase".
+forbidden, allowed_by_file = set(), {}
+with open(sys.argv[2], encoding="utf-8") as fh:
+    for line in fh:
+        parts = [p.strip() for p in line.split("|")]
+        if not parts[0] or parts[0].startswith("#"):
+            continue
+        forbidden.add(parts[0].lower().encode())
+        if len(parts) == 3:
+            allowed_by_file.setdefault(parts[1], []).append(parts[2].encode())
+if not forbidden:
+    sys.exit("error: the word list is empty")
 hits = []
 with zipfile.ZipFile(sys.argv[1], "r") as z:
     for info in z.infolist():
@@ -159,6 +177,7 @@ if hits:
 print("zip clean (no forbidden names)")
 PY
 result $?
+fi
 
 echo
 if [ "$FAILED" -eq 0 ]; then echo "GATE: OK"; else echo "GATE: FEHLER"; fi
