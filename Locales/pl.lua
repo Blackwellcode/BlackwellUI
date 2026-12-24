@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("pl", {
     ["Combat Meter: Item & neck procs separated."] = "Licznik walki: procy przedmiotów i naszyjnika rozdzielone.",
     ["Combat Meter: Session reset to 0."] = "Licznik walki: sesja wyzerowana.",
     ["Combat text"] = "Tekst walki",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "Polecenia: /bw (opcje), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <wartość>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <kod>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "Polecenia: /bw (opcje), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <wartość>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <kod>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "Skrócenie odnowienia",
     ["Cooldown reduction."] = "Skrócenie czasu odnowienia.",
     ["Cooldown remaining: %.1fs"] = "Pozostały czas odnowienia: %.1f s",

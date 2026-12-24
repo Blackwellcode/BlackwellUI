@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("fr", {
     ["Combat Meter: Item & neck procs separated."] = "Compteur de combat : procs d'objets et de cou séparés.",
     ["Combat Meter: Session reset to 0."] = "Compteur de combat : session remise à 0.",
     ["Combat text"] = "Texte de combat",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "Commandes : /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <valeur>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "Commandes : /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <valeur>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "Réduction des temps de recharge",
     ["Cooldown reduction."] = "Réduction des temps de recharge.",
     ["Cooldown remaining: %.1fs"] = "Recharge restante : %.1f s",

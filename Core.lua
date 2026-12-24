@@ -14,7 +14,7 @@ BlackwellUI = {}
 local B = BlackwellUI
 BlackwallUI = BlackwellUI -- Backwards compatibility alias
 
-B.version = "2.8.1-azs"
+B.version = "2.8.2-azs"
 B.media = "Interface\\AddOns\\BlackwellUI\\media\\"
 B.WHITE = "Interface\\Buttons\\WHITE8X8"
 B.SOLID = "Interface\\Buttons\\WHITE8X8"

@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("de", {
     ["Combat Meter: Item & neck procs separated."] = "Kampfmesser: Gegenstands- & Halsprocs getrennt.",
     ["Combat Meter: Session reset to 0."] = "Kampfmesser: Sitzung auf 0 zurückgesetzt.",
     ["Combat text"] = "Kampftext",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "Befehle: /bw (Optionen), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <Wert>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "Befehle: /bw (Optionen), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <Wert>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "Abklingzeitverringerung",
     ["Cooldown reduction."] = "Abklingzeitverringerung.",
     ["Cooldown remaining: %.1fs"] = "Verbleibende Abklingzeit: %.1f Sek.",

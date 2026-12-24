@@ -16,7 +16,7 @@ See every number that decides a run: who deals the damage, when the next boss sp
 &nbsp;
 <a href="https://buymeacoffee.com/blackwellcode"><img src="https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=0d1117" alt="Buy me a coffee" height="44"></a>
 
-[What's new](#whats-new-in-28) · [Screenshots](#screenshots) · [Features](#features) · [Installation](#installation) · [Commands](#commands) · [FAQ](#faq) · [Report a bug](https://github.com/Blackwellcode/BlackwellUI/issues/new/choose)
+[What's new](#whats-new-in-282) · [Screenshots](#screenshots) · [Features](#features) · [Installation](#installation) · [Commands](#commands) · [FAQ](#faq) · [Report a bug](https://github.com/Blackwellcode/BlackwellUI/issues/new/choose)
 
 </div>
 
@@ -37,6 +37,17 @@ BlackwellUI replaces it with one clean HUD that puts the run in front of you:
 | **Speaks your language** | Follows the game's language automatically: English, Deutsch, Français, Español, Português (Brasil), Polski, Čeština, Română, Türkçe, Русский, Українська, 简体中文, 日本語, 한국어. |
 
 ---
+
+## What's new in 2.8.2
+
+- **German critical hits in combat text (untested in-game):** parses German critical hits for spells (`Euer`/`Eure`) and melee (`Ihr trefft ... kritisch`).
+- **Rare timer pause handling (untested in-game):** respawn countdowns freeze while the game is paused or choosing cards.
+- **Safer module failure handling:** if a module fails to build, it stays hidden and the stock HUD part it replaces remains visible.
+- **Cyrillic font fallback:** keeps Fira Sans when the game language is Russian or Ukrainian, even with a Latin addon language override.
+- **Equipment quality fallback:** reads item quality from the item link when `GetInventoryItemQuality` is unavailable.
+- **Multiplier formatting fix:** values below 1 now display as `-10%` instead of `+-10%`.
+- **Radar CVar safety:** missing minimap-zoom CVars no longer break radar pins.
+- **Updated `/bw help`:** now lists `rares`, `gear`, `selftest`, `layoutcheck` and `help`.
 
 ## What's new in 2.8
 
@@ -253,15 +264,15 @@ The repository is the development copy; the game loads a separate git worktree o
 
 ```powershell
 # once: worktree for the client, linked into the AddOns folder
-git worktree add F:\aktiv\blackwellui-live -b live main
-New-Item -ItemType Junction -Path "$env:USERPROFILE\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI" -Target 'F:\aktiv\blackwellui-live'
+git worktree add <live-worktree> -b live main
+New-Item -ItemType Junction -Path "<AddOns-dir>\BlackwellUI" -Target '<live-worktree>'
 
 # every change: test gate in the repository, then fast-forward the live copy
 bash tools/check.sh
-git -C F:\aktiv\blackwellui-live merge --ff-only main
+git -C <live-worktree> merge --ff-only main
 ```
 
-`tools/check.sh` runs the Lua syntax check, the Lua 5.0 / 1.12 API scanner, the TOC check, the translation check and two offline harnesses (core logic and every module against a simulated client). Release archives come from `python -I tools/build_zip.py . BlackwellUI.zip`.
+`tools/check.sh` runs the Lua syntax check, the Lua 5.0 / 1.12 API scanner, the TOC check, the translation check, two offline harnesses (core logic and every module against a simulated client), the `/bw` command consistency check and a release zip hygiene check. Release archives come from `python -I tools/build_zip.py . BlackwellUI.zip`.
 
 ---
 

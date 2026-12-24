@@ -3,10 +3,10 @@
 ## Projektübersicht
 BlackwellUI ist eine modulare Cyberpunk/Sci-Fi HUD- und Analytics-Engine für **Azeroth Survivors** (Roguelite auf Basis des Vanilla WoW 1.12.1 Clients, Engine „benilla“). Das Addon läuft sowohl im nativen Windows-Client (`AzerothSurvivors.exe`) als auch im WebGPU/WebAssembly (WASM) Browser-Client.
 
-* **Repository (Entwicklung):** `F:\aktiv\blackwellui`, Branch `main`
-* **Live-Stand im Client:** `F:\aktiv\blackwellui-live`, git worktree auf Branch `live`
-* **Client-Pfad:** `%USERPROFILE%\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI` ist eine Directory Junction auf den Live-Worktree (nicht auf das Entwicklungs-Repo)
-* **Aktuelle Version:** 2.8.1-azs
+* **Repository (Entwicklung):** `<repo-dir>`, Branch `main`
+* **Live-Stand im Client:** `<live-worktree>`, git worktree auf Branch `live`
+* **Client-Pfad:** `<AddOns-dir>\BlackwellUI` ist eine Directory Junction auf den Live-Worktree (nicht auf das Entwicklungs-Repo)
+* **Aktuelle Version:** 2.8.2-azs
 * **TOC:** `BlackwellUI.toc` (Interface 11200, SavedVariables `BlackwellUIDB`)
 * **Global Namespace:** `B` bzw. `BlackwellUI`
 
@@ -78,14 +78,14 @@ Die Daten werden via `AZSApiFrame` oder Events bereitgestellt:
 ## Entwickler-Workflows & Befehle
 
 ### 1. Entwicklung und Live-Stand im Client
-Entwickelt wird in `F:\aktiv\blackwellui` (Branch `main`, Arbeit auf Feature-Branches oder Worktrees). Der Spielclient lädt den Worktree `F:\aktiv\blackwellui-live` (Branch `live`) über die Junction; halbe Zwischenstände landen so nicht im Spiel. Übernahme nach bestandenem Test-Gate (Abschnitt 4):
+Entwickelt wird im Entwicklungs-Repository (Branch `main`, Arbeit auf Feature-Branches oder Worktrees). Der Spielclient lädt einen separaten Live-Worktree (Branch `live`) über eine Junction; halbe Zwischenstände landen so nicht im Spiel. Übernahme nach bestandenem Test-Gate (Abschnitt 4):
 ```powershell
-git -C F:\aktiv\blackwellui-live merge --ff-only main
+git -C <live-worktree> merge --ff-only main
 ```
 Danach im Spiel `/reload`. Kein `robocopy` (`/MIR` über eine Junction spiegelt ins Ziel).
-* Prüfen: `(Get-Item "$env:USERPROFILE\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI").LinkType` liefert `Junction`, `.Target` zeigt auf `F:\aktiv\blackwellui-live`.
-* Junction entfernen, ohne das Ziel anzufassen: `cmd /c rmdir "%USERPROFILE%\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI"` (nie `Remove-Item -Recurse`, das löscht in PowerShell 5.1 den Inhalt des Ziels).
-* Neu anlegen: `New-Item -ItemType Junction -Path "$env:USERPROFILE\Documents\AzerothSurvivors\benilla-config\AddOns\BlackwellUI" -Target 'F:\aktiv\blackwellui-live'`
+* Prüfen: `(Get-Item "<AddOns-dir>\BlackwellUI").LinkType` liefert `Junction`, `.Target` zeigt auf `<live-worktree>`.
+* Junction entfernen, ohne das Ziel anzufassen: `cmd /c rmdir "<AddOns-dir>\BlackwellUI"` (nie `Remove-Item -Recurse`, das löscht in PowerShell 5.1 den Inhalt des Ziels).
+* Neu anlegen: `New-Item -ItemType Junction -Path "<AddOns-dir>\BlackwellUI" -Target '<live-worktree>'`
 
 ### GitHub: kein automatischer Push
 `git commit`, `git tag`, `git push` und `gh release` laufen **nur auf ausdrückliche Anweisung**, nie automatisch nach Änderungen, Tests oder Sync. Im Repo gibt es keine Hooks und keine Automatik, die pusht; so soll es bleiben.
@@ -100,7 +100,7 @@ git push origin v2.X.X-azs
 ```
 
 ### 3. Release-Archiv erstellen (GitHub Release)
-`tools/build_zip.py` packt nur, was das Spiel lädt (Ordner `BlackwellUI/`, ohne `.git`, `tools`, `CLAUDE.md`, `_`-Ordner wie `_work` und `*.zip`):
+`tools/build_zip.py` nutzt eine Positivliste und packt nur `BlackwellUI.toc` samt aller darin gelisteten Dateien, `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.md` sowie `media/` (ohne `_`-Namen, `screenshots/` und `*.zip`); alles andere im Arbeitsordner (z. B. `docs/`, `tools/`, `CLAUDE.md`, `_work/`) bleibt draußen:
 ```powershell
 python -I tools/build_zip.py . BlackwellUI.zip
 gh release create v2.X.X-azs BlackwellUI.zip --title "BlackwellUI v2.X.X-azs" --notes "Release Notes"

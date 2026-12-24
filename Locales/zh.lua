@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("zh", {
     ["Combat Meter: Item & neck procs separated."] = "战斗统计：物品与项链触发已分开。",
     ["Combat Meter: Session reset to 0."] = "战斗统计：本次数据已归零。",
     ["Combat text"] = "战斗文字",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "命令：/bw (选项), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <数值>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <代码>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "命令：/bw (选项), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <数值>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <代码>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "冷却缩减",
     ["Cooldown reduction."] = "冷却缩减。",
     ["Cooldown remaining: %.1fs"] = "剩余冷却：%.1f秒",

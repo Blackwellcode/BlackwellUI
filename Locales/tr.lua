@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("tr", {
     ["Combat Meter: Item & neck procs separated."] = "Savaş Ölçer: eşya ve kolye tetiklemeleri ayrıldı.",
     ["Combat Meter: Session reset to 0."] = "Savaş Ölçer: oturum 0'a sıfırlandı.",
     ["Combat text"] = "Savaş metni",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "Komutlar: /bw (seçenekler), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <değer>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "Komutlar: /bw (seçenekler), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <değer>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "Bekleme Süresi Azaltma",
     ["Cooldown reduction."] = "Bekleme süresi azaltma.",
     ["Cooldown remaining: %.1fs"] = "Kalan bekleme süresi: %.1f sn",

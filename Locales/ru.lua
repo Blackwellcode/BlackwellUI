@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("ru", {
     ["Combat Meter: Item & neck procs separated."] = "Счётчик боя: срабатывания предметов и ожерелья разделены.",
     ["Combat Meter: Session reset to 0."] = "Счётчик боя: сессия сброшена на 0.",
     ["Combat text"] = "Текст боя",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "Команды: /bw (настройки), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <значение>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "Команды: /bw (настройки), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <значение>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "Сокращение восстановления",
     ["Cooldown reduction."] = "Сокращение времени восстановления.",
     ["Cooldown remaining: %.1fs"] = "До восстановления: %.1f с",

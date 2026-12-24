@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("ko", {
     ["Combat Meter: Item & neck procs separated."] = "전투 측정기: 아이템 및 목걸이 발동을 분리했습니다.",
     ["Combat Meter: Session reset to 0."] = "전투 측정기: 세션을 0으로 초기화했습니다.",
     ["Combat text"] = "전투 문자",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "명령어: /bw (설정), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <값>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <코드>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "명령어: /bw (설정), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <값>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <코드>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "재사용 대기시간 감소",
     ["Cooldown reduction."] = "재사용 대기시간 감소.",
     ["Cooldown remaining: %.1fs"] = "남은 재사용 대기시간: %.1f초",

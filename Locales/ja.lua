@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("ja", {
     ["Combat Meter: Item & neck procs separated."] = "戦闘メーター: アイテムとネックの発動を分離しました。",
     ["Combat Meter: Session reset to 0."] = "戦闘メーター: セッションを0にリセットしました。",
     ["Combat text"] = "戦闘テキスト",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "コマンド: /bw (オプション), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <値>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <コード>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "コマンド: /bw (オプション), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <値>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <コード>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "クールダウン短縮",
     ["Cooldown reduction."] = "クールダウン短縮。",
     ["Cooldown remaining: %.1fs"] = "残りクールダウン: %.1f秒",

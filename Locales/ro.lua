@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("ro", {
     ["Combat Meter: Item & neck procs separated."] = "Contor de luptă: efectele obiectelor și ale colierului au fost separate.",
     ["Combat Meter: Session reset to 0."] = "Contor de luptă: sesiunea a fost resetată la 0.",
     ["Combat text"] = "Text de luptă",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "Comenzi: /bw (opțiuni), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <valoare>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "Comenzi: /bw (opțiuni), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <valoare>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "Reducerea reîncărcării",
     ["Cooldown reduction."] = "Reducerea timpului de reîncărcare.",
     ["Cooldown remaining: %.1fs"] = "Reîncărcare rămasă: %.1f s",

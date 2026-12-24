@@ -12,7 +12,7 @@ body:
     attributes:
       label: BlackwellUI Version
       description: The version you are currently running (check `/bw` or your AddOn list).
-      placeholder: "e.g. v2.6.7-azs"
+      placeholder: "e.g. v2.8.2-azs"
     validations:
       required: true
   - type: dropdown

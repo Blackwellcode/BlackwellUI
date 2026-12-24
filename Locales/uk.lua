@@ -92,7 +92,7 @@ BlackwellUI:RegisterLocale("uk", {
     ["Combat Meter: Item & neck procs separated."] = "Лічильник бою: спрацювання предметів і намиста розділено.",
     ["Combat Meter: Session reset to 0."] = "Лічильник бою: сесію скинуто до 0.",
     ["Combat text"] = "Текст бою",
-    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>"] = "Команди: /bw (налаштування), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <значення>, /bw demo, /bw hud, /bw pins, /bw loot, /bw plates, /bw sct, /bw lang <code>",
+    ["Commands: /bw (options), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <value>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help"] = "Команди: /bw (налаштування), /bw unlock, /bw lock, /bw reset, /bw grid, /bw buffs, /bw autoscale, /bw scale <значення>, /bw demo, /bw hud, /bw pins, /bw loot, /bw rares, /bw gear, /bw plates, /bw sct, /bw lang <code>, /bw selftest, /bw layoutcheck, /bw help",
     ["Cooldown Reduction"] = "Скорочення перезарядки",
     ["Cooldown reduction."] = "Скорочення перезарядки.",
     ["Cooldown remaining: %.1fs"] = "До перезарядки: %.1f с",
